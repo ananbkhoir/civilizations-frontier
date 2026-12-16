@@ -89,6 +89,8 @@ function actions(){
     html+=bJob('slinger','Slinger','◌')
     html+=bJob('maceman','Maceman','✶')
     html+=bJob('mace','Riset Mace','🔨')
+    html+=bJob('leatherShoes','Leather Shoes','🥾')
+    html+=bJob('leatherSling','Leather Sling','🎯')
   }else if(!isUnit(item) && item.kind==='warehouse' && item.progress>=1){
     html+=bJob('berry','Berry Comb','🍒')
     html+=bJob('firewood','Firewood Ropes','🪵')

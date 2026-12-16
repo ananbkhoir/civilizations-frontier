@@ -446,6 +446,16 @@ try{
   })
   await page.waitForTimeout(160)
   await expectText('idle','Worker idle:')
+  // Panel Fight Pit harus memuat riset Leather Shoes dan Leather Sling.
+  await page.evaluate(()=>{
+    const g=window.__frontier.game
+    const pit={kind:'fightpit',x:g.player.altar.x+6,z:g.player.altar.z+5,hp:520,max:520,red:false,progress:1}
+    g.player.buildings.push(pit)
+    g.select(pit)
+  })
+  await expectText('entity','Fight Pit')
+  assert.equal(await page.locator('[data-action="leatherShoes"]').count(),1)
+  assert.equal(await page.locator('[data-action="leatherSling"]').count(),1)
   assert.equal(errors.length,0)
   console.log('OK')
 } catch(error) {

@@ -477,3 +477,37 @@ test('Worker menyetor resource ke bangunan yang diklik kanan',()=>{
   assert(s.wood>=before+5)
   assert(dist(u,warehouse)<6)
 })
+
+test('T3: semua riset Zaman Batu memberi efek setelah selesai',()=>{
+  const g=new Game(),s=g.player
+  const worker=g.spawn(s,'worker',{x:s.altar.x+8,z:s.altar.z+8})
+  const warrior=g.spawn(s,'warrior',{x:s.altar.x+8,z:s.altar.z+8})
+  const slinger=g.spawn(s,'slinger',{x:s.altar.x+8,z:s.altar.z+8})
+  const maceman=g.spawn(s,'maceman',{x:s.altar.x+8,z:s.altar.z+8})
+  const workerSpeed=s.speed(worker),warriorSpeed=s.speed(warrior)
+  s.shoes=true; s.leatherShoes=true
+  assert(Math.abs(s.speed(worker)-workerSpeed*1.2)<1e-9)
+  assert(Math.abs(s.speed(warrior)-warriorSpeed*1.12)<1e-9)
+  assert.equal(s.gatherRate('food'),1)
+  assert.equal(s.gatherRate('wood'),.8)
+  s.berry=true; s.firewood=true
+  assert(Math.abs(s.gatherRate('food')-1.18)<1e-9)
+  assert(Math.abs(s.gatherRate('wood')-.8*1.18)<1e-9)
+  assert.equal(s.attackDelay(slinger),1.2)
+  s.leatherSling=true
+  assert.equal(s.attackDelay(slinger),1)
+  assert.equal(s.attackDamage(warrior),10)
+  assert.equal(s.attackDamage(slinger),7)
+  assert.equal(s.attackDamage(maceman),14)
+  s.strength=true; s.wickerSling=true
+  assert(Math.abs(s.attackDamage(warrior)-11.5)<1e-9)
+  assert(Math.abs(s.attackDamage(maceman)-16.1)<1e-9)
+  assert(Math.abs(s.attackDamage(slinger)-8.05)<1e-9)
+  const before=warrior.hp
+  g.damageUnit(warrior,10)
+  assert.equal(before-warrior.hp,10)
+  s.boneArmor=true
+  const armored=warrior.hp
+  g.damageUnit(warrior,10)
+  assert(Math.abs(armored-warrior.hp-8.5)<1e-9)
+})

@@ -6,7 +6,7 @@ Tahap 3 melanjutkan fondasi Tahap 2.5 menjadi loop Zaman Batu yang bisa dimainka
 
 ## Yang baru di Tahap 3
 
-- **Ekonomi nyata**: pohon/semak/batu punya stok terbatas dan bisa habis. Worker mengumpulkan ke kapasitas 10, membawa ke Altar/Warehouse terdekat, lalu kembali ke sumber yang sama.
+- **Ekonomi nyata**: pohon/semak beri punya stok terbatas dan bisa habis; batu dan besi mengikuti aturan era di [ATURAN-GAME.md](ATURAN-GAME.md). Worker mengumpulkan ke kapasitas 10, membawa ke Altar/Warehouse terdekat, lalu kembali ke sumber yang sama.
 - **Bangunan**: Hut, Warehouse, Fight Pit, Stonecutter, dan Temple dibangun oleh Worker dengan biaya kayu/pangan dan waktu. Biaya dipotong saat fondasi diletakkan.
 - **Riset**: Fur Shoes (Altar), Berry Comb & Firewood Ropes (Warehouse), Mace & Leather Shoes & Leather Sling (Fight Pit), Bone Armor & Strength Training & Wicker Sling (Stonecutter). Efek aktif setelah selesai.
 - **Militer**: Warrior, Slinger (perlu Stonecutter), dan Maceman (perlu riset Mace) dari Fight Pit. Pilih unit lalu **klik kanan** unit/bangunan musuh untuk menyerang. Altar hancur = kalah/menang.

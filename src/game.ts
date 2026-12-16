@@ -129,6 +129,12 @@ export class Settlement{
     if(unit.kind==='warrior'&&this.leatherShoes)s*=1.12
     return s
   }
+  attackDelay(unit:Unit){
+    return unit.kind==='slinger'?(this.leatherSling?1:1.2):.8
+  }
+  attackDamage(unit:Unit){
+    return combatDps[unit.kind]*(1+(unit.kind==='slinger'&&this.wickerSling?.15:0)+(unit.kind==='warrior'&&this.strength?.15:0)+(unit.kind==='maceman'&&this.strength?.15:0))
+  }
   carryCap(_u:Unit){return 10}
   gatherRate(type:'food'|'wood'){
     let r=type==='food'?1:0.8
@@ -469,7 +475,7 @@ export class Game {
     side.units=side.units.filter(x=>x!==u)
     this.selectedUnits=this.selectedUnits.filter(x=>x!==u)
     if(this.selected===u) this.selected=this.selectedUnits[0] || this.selectedBuildings[0] || (u.red?this.ai:this.player).altar
-    if(!u.red) this.msg=titles[u.kind]+' gugur'
+    this.msg=titles[u.kind]+(u.red?' lawan':'')+' gugur'
   }
   private damageBuilding(b:Building,amount:number,attackerRed:boolean){
     if(b.hp<=0) return
@@ -487,7 +493,7 @@ export class Game {
     }
     if(b.kind==='altar'){
       this.result=b.red?'Altar lawan telah jatuh.':'Altar desamu telah jatuh.'
-    }
+    }else this.msg=titles[b.kind]+(b.red?' lawan':'')+' hancur'
   }
   private rebuildGrid(){
     this.grid=activeFeaturesGrid()
@@ -576,10 +582,10 @@ export class Game {
         }else{
           u.path=[]; u.heading=Math.atan2(t.x-u.x,t.z-u.z)
           if(u.attackCd<=0){
-            const dmg=combatDps[u.kind]*(1+(u.kind==='slinger'&&side.wickerSling?0.15:0)+(u.kind==='warrior'&&side.strength?0.15:0)+(u.kind==='maceman'&&side.strength?0.15:0))
+            const dmg=side.attackDamage(u)
             if(isUnit(t)) this.damageUnit(t as Unit, dmg)
             else this.damageBuilding(t as Building, dmg, u.red)
-            u.attackCd = u.kind==='slinger'?1.2:0.8
+            u.attackCd = side.attackDelay(u)
           }
           return
         }
@@ -662,6 +668,8 @@ export class Game {
   }
   private damageUnit(u:Unit,amount:number){
     if(u.dead) return
+    const side=u.red?this.ai:this.player
+    if(side.boneArmor&&['warrior','slinger','maceman'].includes(u.kind))amount*=.85
     u.hp-=amount
     if(u.hp<=0) this.killUnit(u)
   }
@@ -708,7 +716,11 @@ export class Game {
     if(side.hasBuilding('warehouse') && !side.berry) side.enqueue('berry')
     if(side.hasBuilding('warehouse') && !side.firewood) side.enqueue('firewood')
     if(side.hasBuilding('fightpit') && !side.mace) side.enqueue('mace')
+    if(side.hasBuilding('fightpit') && !side.leatherShoes) side.enqueue('leatherShoes')
+    if(side.hasBuilding('fightpit') && !side.leatherSling) side.enqueue('leatherSling')
     if(side.hasBuilding('stonecutter') && !side.strength) side.enqueue('strength')
+    if(side.hasBuilding('stonecutter') && !side.wickerSling) side.enqueue('wickerSling')
+    if(side.hasBuilding('stonecutter') && !side.boneArmor) side.enqueue('boneArmor')
 
     // train
     if(side.queue.length<2){

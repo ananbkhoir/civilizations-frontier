@@ -27,6 +27,18 @@ Riset dimulai dari nol dan mensyaratkan bangunan terkait.
 | Fight Pit | Mace membuka pasukan gada. Leather Shoes mempercepat Warrior. Leather Sling meningkatkan akurasi Slinger |
 | Stonecutter | Bone Armor, Strength Training dan Wicker Sling meningkatkan kemampuan tempur dan pertahanan |
 
+Efek numerik riset Zaman Batu yang dipakai dalam implementasi:
+
+- Fur Shoes: kecepatan jalan Worker +20%.
+- Berry Comb: kecepatan panen pangan +18%.
+- Firewood Ropes: kecepatan kumpul kayu +18%.
+- Mace: membuka pelatihan Maceman.
+- Leather Shoes: kecepatan Warrior +12%.
+- Leather Sling: jeda serang Slinger turun dari 1,2 menjadi 1,0 detik (merepresentasikan akurasi yang lebih baik).
+- Bone Armor: Warrior, Slinger, dan Maceman menerima damage 15% lebih kecil.
+- Strength Training: damage Warrior dan Maceman +15%.
+- Wicker Sling: damage Slinger +15%.
+
 ### Pelatihan di Fight Pit — Zaman Batu
 
 Fight Pit yang selesai dibangun hanya dapat melatih tiga jenis unit berikut. Biaya dan populasi dihitung per unit.

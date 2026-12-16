@@ -1,6 +1,6 @@
 # Tahap 3 — Loop Zaman Batu Lengkap
 
-**Status** — Sedang dikerjakan.
+**Status** — Selesai.
 
 **Pengerja** — OpenCode (Big Pickle), non-ChatGPT. (Tahap 0–2.5: ChatGPT, lihat `JEJAK-PENGERJAAN.md`.)
 
@@ -10,7 +10,7 @@
 
 ## 1. Ekonomi nyata
 
-- Sumber daya alam memiliki stok terbatas dan dapat habis (pohon/semak beri/batu deposit bila dipakai).
+- Sumber daya alam memiliki stok terbatas dan dapat habis (pohon/semak beri; batu dan besi mengikuti aturan era di `ATURAN-GAME.md`).
 - Worker memiliki kapasitas angkut (carry) dan siklus: memanen -> membawa -> menyetor ke drop-off (Altar/Warehouse) -> kembali.
 - Worker hanya menghasilkan saat benar-benar bekerja memanen; berjalan, membangun, menunggu, atau menganggur tidak menghasilkan.
 - Warehouse dapat dibangun, berfungsi sebagai drop-off dan tempat riset ekonomi.
@@ -70,14 +70,14 @@ Unit Fight Pit (masing-masing 1 populasi, biaya per unit):
 
 ## 7. Kriteria selesai
 
-- [ ] Sumber daya bisa habis; worker setor ke drop-off; Warehouse berfungsi; riset ekonomi berefek.
-- [ ] Bangunan Stone Age bisa dibangun dengan biaya/waktu/prasyarat.
-- [ ] Riset Stone Age terkunci ke bangunan yang benar dan berefek setelah selesai.
-- [ ] Warrior/Slinger/Maceman bisa diproduksi sesuai prasyarat.
-- [ ] Perintah serang bekerja; Altar yang hancur menentukan menang/kalah.
-- [ ] AI dapat melakukan loop dasar ekonomi+militer tanpa curang.
-- [ ] `npm run build`, `npm test`, dan `npm run test:browser` lulus.
-- [ ] Jejak pengerjaan diperbarui (`JEJAK-PENGERJAAN.md`).
+- [x] Sumber daya bisa habis; worker setor ke drop-off; Warehouse berfungsi; riset ekonomi berefek.
+- [x] Bangunan Stone Age bisa dibangun dengan biaya/waktu/prasyarat.
+- [x] Riset Stone Age terkunci ke bangunan yang benar dan berefek setelah selesai.
+- [x] Warrior/Slinger/Maceman bisa diproduksi sesuai prasyarat.
+- [x] Perintah serang bekerja; Altar yang hancur menentukan menang/kalah.
+- [x] AI dapat melakukan loop dasar ekonomi+militer tanpa curang.
+- [x] `npm run build`, `npm test`, dan `npm run test:browser` lulus.
+- [x] Jejak pengerjaan diperbarui (`JEJAK-PENGERJAAN.md`).
 
 ## 8. Verifikasi
 
