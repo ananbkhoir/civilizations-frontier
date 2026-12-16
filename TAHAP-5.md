@@ -1,6 +1,6 @@
 # Tahap 5 — Kontrol Produksi, Antrean Perintah, dan Seleksi Bangunan
 
-**Status** — Rencana, belum dikerjakan.
+**Status** — Selesai.
 
 **Tujuan** — Menyelesaikan kontrol bergaya RTS sesuai aturan `ATURAN-GAME.md`: antrean produksi per bangunan, batch Shift/Ctrl/klik kanan, pembatalan antrean, seleksi banyak bangunan, dan antrean perintah unit untuk bergerak, menambang, menyerang, membangun, serta menyetor.
 
@@ -38,6 +38,7 @@ Saat ikon unit di panel bangunan produksi diklik:
 - **Klik kiri** ikon unit di daftar antrean: batalkan 1 unit terakhir dari jenis tersebut.
 - **Klik kanan atau Ctrl + klik kiri** ikon di daftar antrean: batalkan seluruh antrean jenis unit tersebut.
 - Unit yang sedang dilatih (item aktif) tidak dibatalkan oleh aksi pembatalan antrean.
+- Riset yang sedang berjalan tetap dapat dibatalkan lewat ikon antreannya; pengecualian unit aktif hanya berlaku untuk pelatihan unit.
 - Biaya unit yang dibatalkan dikembalikan penuh.
 - Pesan dan tooltip menjelaskan hasil pembatalan tanpa menambah teks besar di HUD.
 
@@ -63,6 +64,7 @@ Saat ikon unit di panel bangunan produksi diklik:
 - Saat target serangan hancur atau sumber daya habis, unit otomatis melanjutkan ke antrean berikutnya.
 - **Klik kanan biasa tanpa Shift** menghapus seluruh antrean lama dan langsung menjalankan perintah baru.
 - Perilaku Shift + klik kanan pada beberapa titik yang sudah ada dipertahankan.
+- Target unit/bangunan musuh yang terlihat dapat diklik kanan untuk diserang atau diantrekan serangannya.
 
 ## 6. Arsitektur dan migrasi
 
@@ -82,18 +84,18 @@ Saat ikon unit di panel bangunan produksi diklik:
 
 ## 8. Kriteria selesai
 
-- [ ] Setiap bangunan produksi/riset memiliki antrean sendiri dan dapat berjalan paralel.
-- [ ] Slot populasi yang dipesan dihitung benar dari semua antrean.
-- [ ] Klik kiri menambah 1 unit, Shift + klik kiri/klik kanan menambah 5, Ctrl + klik kanan menambah 25.
-- [ ] Klik kiri pada antrean membatalkan 1 unit terakhir; klik kanan/Ctrl + klik kiri membatalkan seluruh jenis kecuali unit aktif.
-- [ ] Pembatalan mengembalikan biaya penuh.
-- [ ] Ctrl + klik kiri atau klik ganda memilih semua bangunan sejenis di layar.
-- [ ] Produksi pada beberapa bangunan terpilih terbagi ke bangunan-bangunan tersebut.
-- [ ] Shift + klik kanan mengantre move, gather, attack, build, dan deliver; klik kanan biasa menghapus antrean lama.
-- [ ] Shift + klik kiri saat mode bangun tetap membuat blueprint berurutan.
-- [ ] AI menggunakan antrean per bangunan dan aturan biaya/waktu yang sama.
-- [ ] `npm run build`, `npm test`, dan `npm run test:browser` lulus.
-- [ ] `README.md`, `ATURAN-GAME.md`, dan `JEJAK-PENGERJAAN.md` diperbarui.
+- [x] Setiap bangunan produksi/riset memiliki antrean sendiri dan dapat berjalan paralel.
+- [x] Slot populasi yang dipesan dihitung benar dari semua antrean.
+- [x] Klik kiri menambah 1 unit, Shift + klik kiri/klik kanan menambah 5, Ctrl + klik kanan menambah 25.
+- [x] Klik kiri pada antrean membatalkan 1 unit terakhir; klik kanan/Ctrl + klik kiri membatalkan seluruh jenis kecuali unit aktif.
+- [x] Pembatalan mengembalikan biaya penuh.
+- [x] Ctrl + klik kiri atau klik ganda memilih semua bangunan sejenis di layar.
+- [x] Produksi pada beberapa bangunan terpilih terbagi ke bangunan-bangunan tersebut.
+- [x] Shift + klik kanan mengantre move, gather, attack, build, dan deliver; klik kanan biasa menghapus antrean lama.
+- [x] Shift + klik kiri saat mode bangun tetap membuat blueprint berurutan.
+- [x] AI menggunakan antrean per bangunan dan aturan biaya/waktu yang sama.
+- [x] `npm run build`, `npm test`, dan `npm run test:browser` lulus.
+- [x] `README.md`, `ATURAN-GAME.md`, dan `JEJAK-PENGERJAAN.md` diperbarui.
 
 ## 9. Verifikasi
 

@@ -124,11 +124,14 @@ Target desain untuk pintasan antrean produksi, mengikuti perilaku War Selection.
 
 ### Antrean produksi unit
 
+- Setiap bangunan produksi/riset memiliki antrean sendiri dan dapat memprosesnya secara paralel; reserved populasi dihitung dari seluruh antrean unit.
 - **Klik kiri biasa** pada ikon unit di menu bangunan: memasukkan **1 unit** ke antrean.
 - **Shift + klik kiri**, atau **klik kanan biasa**: memasukkan **5 unit** sekaligus ke antrean.
 - **Ctrl + klik kanan**: memasukkan **25 unit** sekaligus (5 × 5). Catatan komunitas: pintasan 25 unit sempat dibatasi pada beberapa pembaruan.
+- Batch berhenti otomatis bila pangan atau kapasitas populasi tidak cukup; sumber daya tidak boleh menjadi negatif.
 - **Klik kiri pada ikon unit di antrean**: membatalkan 1 unit terakhir dari antrean jenis tersebut.
 - **Klik kanan atau Ctrl + klik kiri pada antrean**: membatalkan seluruh antrean jenis unit tersebut sekaligus, kecuali unit yang sedang diproses pelatihannya.
+- Unit yang sedang dilatih tidak dapat dibatalkan lewat antrean; riset yang sedang berjalan tetap dapat dibatalkan lewat ikon antreannya.
 
 ### Antrean bangunan dan seleksi bangunan
 
@@ -146,6 +149,7 @@ Target desain untuk antrean perintah berurutan dengan Shift:
 Contoh penggunaan:
 
 - **Worker**: menahan Shift saat menempatkan beberapa kerangka bangunan agar Worker membangunnya berurutan; membangun Warehouse lalu Shift + klik kanan pohon di dekatnya agar langsung menebang setelah bangunan selesai; Shift + klik kanan beberapa hewan buruan agar berpindah target setelah sumber pertama habis.
+- Unit dan bangunan musuh yang terlihat dapat diklik kanan untuk diserang atau diantrekan serangannya.
 - **Scout dan pasukan**: Shift + klik kanan beberapa titik untuk rute patroli atau eksplorasi; Shift + klik kanan beberapa bangunan musuh untuk menyerang target satu per satu.
 
 Membatalkan antrean: lakukan klik kanan biasa tanpa Shift di titik mana saja; seluruh antrean perintah sebelumnya dihapus dan unit menjalankan perintah baru.

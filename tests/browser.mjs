@@ -68,12 +68,13 @@ try{
   assert.equal(await read('nation'),'Raka')
   assert.equal(await read('age'),'Zaman Batu')
   assert.equal(await read('pop'),'11 / 13')
-  assert.equal(await page.locator('#queue button').count(),2)
+  assert.equal(await page.evaluate(()=>window.__frontier.game.player.altar.queue.length),2)
   await expectText('foodRate','+5.0')
   await expectText('woodRate','+4.0')
   await shot('desa')
   await page.mouse.click(628,331)
   await expectText('entity','Altar')
+  assert.equal(await page.locator('#queue button').count(),2)
   await shot('altar')
   assert(await page.locator('[data-action=worker]').isDisabled())
   await page.keyboard.press('1')
@@ -298,7 +299,7 @@ try{
   await expectText('entity','Scout')
   assert.equal(await read('pop'),'11 / 13')
   assert.equal(await page.locator('#objective .done').count(),0)
-  assert.equal(await page.locator('#queue button').count(),2)
+  assert.equal(await page.evaluate(()=>window.__frontier.game.player.altar.queue.length),2)
   // Klik kanan sumber daya harus memerintahkan semua Worker terpilih, bukan hanya yang pertama.
   const gatherTarget=await page.evaluate(()=>{
     const {game,world,height,features}=window.__frontier
@@ -348,7 +349,7 @@ try{
   await page.waitForTimeout(120)
   assert(await page.evaluate(()=>window.__frontier.game.player.altar.rally?.resource===window.__rallyTarget),'Rally point Altar tidak tersimpan')
   const unitsBefore=await page.evaluate(()=>window.__frontier.game.player.units.length)
-  await page.evaluate(()=>{const q=window.__frontier.game.player.queue[0];if(q&&q.job==='worker')q.elapsed=11.95})
+  await page.evaluate(()=>{const q=window.__frontier.game.player.altar.queue[0];if(q&&q.job==='worker')q.elapsed=11.95})
   await page.waitForFunction(n=>window.__frontier.game.player.units.length>n,unitsBefore,{timeout:8000})
   const rallied=await page.evaluate(()=>{
     const units=window.__frontier.game.player.units
@@ -506,6 +507,155 @@ try{
   assert(await page.locator('[data-action="mapping"]').isDisabled())
   assert.equal(await page.locator('#iron').innerText(),'0')
   await shot('era-perunggu')
+  // Tahap 5: antrean per bangunan, batch, pembatalan, seleksi banyak bangunan, antrean perintah.
+  await page.reload()
+  await page.locator('nav button').first().click()
+  await page.getByText('Mulai pertandingan').click()
+  await expectText('entity','Scout')
+  const t5Setup=await page.evaluate(()=>{
+    const {game}=window.__frontier
+    const s=game.player
+    s.buildings.forEach(b=>{b.queue=[]})
+    s.food=100000; s.wood=100000; s.iron=100000
+    for(let i=0;i<12;i++)s.buildings.push({kind:'hut',x:100+i*.5,z:100,hp:180,max:180,red:false,progress:1,queue:[]})
+    const p1={kind:'fightpit',x:s.altar.x-8,z:s.altar.z-8,hp:520,max:520,red:false,progress:1,queue:[]}
+    const p2={kind:'fightpit',x:s.altar.x-8,z:s.altar.z-2,hp:520,max:520,red:false,progress:1,queue:[]}
+    s.buildings.push(p1,p2)
+    window.__pits=[p1,p2]
+    game.select(p1)
+    return {available:s.available}
+  })
+  assert(t5Setup.available>=36,'Kapasitas populasi kurang untuk uji batch: '+JSON.stringify(t5Setup))
+  await expectText('entity','Fight Pit')
+  assert.equal(await page.locator('#orders').isVisible(),true,'Panel antrean Fight Pit harus tampil')
+  const pitCounts=()=>page.evaluate(()=>window.__pits.map(p=>p.queue.length))
+  await page.locator('[data-action="warrior"]').click()
+  assert.deepEqual(await pitCounts(),[1,0])
+  await page.keyboard.down('Shift')
+  await page.locator('[data-action="warrior"]').click()
+  await page.keyboard.up('Shift')
+  assert.deepEqual(await pitCounts(),[6,0])
+  await page.locator('[data-action="warrior"]').click({button:'right'})
+  assert.deepEqual(await pitCounts(),[11,0])
+  await page.keyboard.down('Control')
+  await page.locator('[data-action="warrior"]').click({button:'right'})
+  await page.keyboard.up('Control')
+  assert.deepEqual(await pitCounts(),[36,0])
+  assert.equal(await page.evaluate(()=>window.__frontier.game.player.reserved),36)
+  assert.equal(await page.locator('#queue button').count(),36)
+  await shot('antrean-batch')
+  await page.locator('#queue button').first().click()
+  assert.deepEqual(await pitCounts(),[35,0],'Klik kiri antrean harus membatalkan satu unit terakhir')
+  await page.locator('#queue button').first().click({button:'right'})
+  assert.deepEqual(await pitCounts(),[1,0],'Klik kanan antrean harus membatalkan semua antrean jenis itu kecuali unit aktif')
+  await page.keyboard.down('Control')
+  await page.locator('#queue button').first().click()
+  await page.keyboard.up('Control')
+  assert.deepEqual(await pitCounts(),[1,0],'Unit aktif tidak boleh dibatalkan')
+  // Ctrl + klik memilih semua Fight Pit; produksi Shift dibagi rata ke semuanya.
+  await page.evaluate(()=>{
+    const {game,world}=window.__frontier
+    const s=game.player
+    s.buildings.forEach(b=>{b.queue=[]})
+    game.clearSelection()
+    world.center(s.altar)
+  })
+  await page.waitForTimeout(300)
+  const pitPoints=await page.evaluate(()=>{
+    const {world,height}=window.__frontier
+    const r=document.querySelector('#world').getBoundingClientRect()
+    return window.__pits.map(b=>{const s=world.screen(b,height(b.x,b.z)+1.2);return {x:r.left+s.x/1672*r.width,y:r.top+s.z/941*r.height}})
+  })
+  await page.keyboard.down('Control')
+  await page.mouse.click(pitPoints[0].x,pitPoints[0].y)
+  await page.keyboard.up('Control')
+  await page.waitForTimeout(160)
+  assert.equal(await page.evaluate(()=>window.__frontier.game.selectedBuildings.length),2,'Ctrl + klik tidak memilih semua bangunan sejenis')
+  await expectText('entity','2 Bangunan Dipilih')
+  await page.keyboard.down('Shift')
+  await page.locator('[data-action="warrior"]').click()
+  await page.keyboard.up('Shift')
+  await page.waitForTimeout(120)
+  assert.deepEqual(await pitCounts(),[3,2],'Antrean Shift tidak terbagi ke semua bangunan terpilih')
+  assert.equal(await page.locator('#queue button').count(),5)
+  await shot('antrean-banyak-bangunan')
+  await page.evaluate(()=>window.__frontier.game.clearSelection())
+  await page.mouse.dblclick(pitPoints[0].x,pitPoints[0].y)
+  await page.waitForTimeout(160)
+  assert.equal(await page.evaluate(()=>window.__frontier.game.selectedBuildings.length),2,'Klik ganda tidak memilih semua bangunan sejenis')
+  // Shift + klik kanan dua sumber daya = antrean gather.
+  const gatherReady=await page.evaluate(()=>{
+    const {game,world,features}=window.__frontier
+    const s=game.player
+    world.center(s.altar)
+    const used=new Set(s.workers.map(w=>w.resource))
+    const fs=features.filter(f=>f.kind!=='stone'&&f.kind!=='iron'&&f.stock>0&&!f.gone&&game.visible(f)&&!used.has(f))
+      .sort((a,b)=>Math.hypot(a.x-s.altar.x,a.z-s.altar.z)-Math.hypot(b.x-s.altar.x,b.z-s.altar.z)).slice(0,2)
+    window.__gatherFs=fs
+    const w=s.workers[0]
+    game.stop(w); w.orders=undefined; game.select(w)
+    return fs.length
+  })
+  assert.equal(gatherReady,2,'Sumber daya untuk antrean gather tidak ditemukan')
+  await page.waitForTimeout(300)
+  const gatherPoints=await page.evaluate(()=>{
+    const {world,height}=window.__frontier
+    const r=document.querySelector('#world').getBoundingClientRect()
+    return window.__gatherFs.map(f=>{
+      const s=world.screen(f,height(f.x,f.z)+(f.kind==='berry'?.62:2.25)*f.size)
+      return {x:r.left+s.x/1672*r.width,y:r.top+s.z/941*r.height}
+    })
+  })
+  await page.keyboard.down('Shift')
+  await page.mouse.click(gatherPoints[0].x,gatherPoints[0].y,{button:'right'})
+  await page.waitForTimeout(60)
+  await page.mouse.click(gatherPoints[1].x,gatherPoints[1].y,{button:'right'})
+  await page.waitForTimeout(120)
+  await page.keyboard.up('Shift')
+  const gatherOrders=await page.evaluate(()=>{
+    const {game}=window.__frontier
+    const u=game.selectedUnits[0]
+    const list=[u.resource,...(u.orders??[]).filter(o=>o.type==='gather').map(o=>o.resource)].filter(Boolean)
+    return {first:list.includes(window.__gatherFs[0]),second:list.includes(window.__gatherFs[1])}
+  })
+  assert(gatherOrders.first&&gatherOrders.second,'Shift + klik kanan tidak mengantre dua sumber daya: '+JSON.stringify(gatherOrders))
+  await shot('antrean-perintah')
+  // Shift + klik kanan dua bangunan musuh = antrean serang.
+  const attackReady=await page.evaluate(()=>{
+    const {game,world}=window.__frontier
+    const s=game.player
+    const scout=game.spawn(s,'scout',{x:game.ai.altar.x-10,z:game.ai.altar.z+4})
+    scout.hp=9999; scout.max=9999
+    const w=game.spawn(s,'warrior',{x:game.ai.altar.x-14,z:game.ai.altar.z})
+    window.__attackW=w
+    game.select(w)
+    world.center(game.ai.altar)
+    game.reveal()
+    return true
+  })
+  assert(attackReady)
+  await page.waitForTimeout(450)
+  const attackPoints=await page.evaluate(()=>{
+    const {game,world,height}=window.__frontier
+    const r=document.querySelector('#world').getBoundingClientRect()
+    const p=game.ai.tower, a=game.ai.altar
+    const sp=world.screen(p,height(p.x,p.z)+2), sa=world.screen(a,height(a.x,a.z)+2)
+    return [{x:r.left+sp.x/1672*r.width,y:r.top+sp.z/941*r.height},{x:r.left+sa.x/1672*r.width,y:r.top+sa.z/941*r.height}]
+  })
+  await page.keyboard.down('Shift')
+  await page.mouse.click(attackPoints[0].x,attackPoints[0].y,{button:'right'})
+  await page.waitForTimeout(80)
+  await page.mouse.click(attackPoints[1].x,attackPoints[1].y,{button:'right'})
+  await page.waitForTimeout(120)
+  await page.keyboard.up('Shift')
+  const attackOrders=await page.evaluate(()=>{
+    const {game}=window.__frontier
+    const w=window.__attackW
+    const list=[w.target,...(w.orders??[]).filter(o=>o.type==='attack').map(o=>o.target)].filter(Boolean)
+    return {tower:list.includes(game.ai.tower),altar:list.includes(game.ai.altar)}
+  })
+  assert(attackOrders.tower&&attackOrders.altar,'Shift + klik kanan tidak mengantre serangan ke dua bangunan musuh: '+JSON.stringify(attackOrders))
+  await shot('antrean-serang')
   assert.equal(errors.length,0)
   console.log('OK')
 } catch(error) {

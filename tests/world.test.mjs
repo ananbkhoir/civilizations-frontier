@@ -6,12 +6,13 @@ import {blue,red,fords,shallows,deep,river,route,dist,terrain,index,features,cam
 function step(g,seconds){
   for(let i=0;i<Math.round(seconds*30);i++)g.tick(1/30)
 }
+const clearQueues=(side)=>side.buildings.forEach(b=>{b.queue=[]})
 function opening(side){
   return {
     resources:[side.food,side.wood],
     population:[side.active,side.reserved,side.limit,side.available],
     structures:side.buildings.map(b=>[b.kind,b.hp,b.progress]),
-    queue:side.queue.map(q=>[q.job,q.elapsed]),
+    queue:(side.altar.queue??[]).map(q=>[q.job,q.elapsed]),
     shoes:side.shoes,
     scouts:side.units.filter(u=>u.kind==='scout').length,
     wood:side.workers.filter(w=>resourceOf(w.resource)==='wood').length,
@@ -69,11 +70,11 @@ test('antrean Altar mencadangkan satu slot per unit, pembatalan mengembalikan bi
   const total=()=>[s.active,s.reserved,s.available]
   step(g,11)
   assert.deepEqual(total(),[11,2,0])
-  step(g,1)
-  assert.deepEqual(total(),[12,1,0])
   const before=s.food
-  s.cancel(0)
+  assert.equal(s.cancelLast(s.altar,'worker'),1)
   assert.equal(s.food,before+jobs.worker.food)
+  assert.deepEqual(total(),[11,1,1])
+  step(g,1)
   assert.deepEqual(total(),[12,0,1])
   assert(s.enqueue('scout'))
   assert(!s.enqueue('worker'))
@@ -82,7 +83,7 @@ test('antrean Altar mencadangkan satu slot per unit, pembatalan mengembalikan bi
   step(g,1)
   assert.deepEqual(total(),[13,0,0])
   assert.equal(s.units.filter(u=>u.kind==='scout').length,2)
-  assert.equal(s.queue.length,0)
+  assert.equal(s.altar.queue.length,0)
 })
 
 test('Fur Shoes hanya dari antrean Altar, berlaku setelah selesai, tanpa slot dan tanpa bonus Scout',()=>{
@@ -190,19 +191,22 @@ test('Bulwark kedua sisi aktif dengan dampak yang sama, tanpa bonus kesulitan',(
 test('AI menggunakan biaya dan waktu produksi, tidak ada gelombang atau unit gratis',()=>{
   const g=new Game(2),ai=g.ai
   let trained=0,built=0
+  const trainJobs=new Set(['worker','scout','warrior','slinger','maceman'])
   for(let i=0;i<30*180;i++){
-    const before=ai.active,order=ai.queue[0],count=ai.buildings.length
-    const wood=ai.wood,food=ai.food,issued=new Set(ai.queue)
+    const before=ai.active,count=ai.buildings.length
+    const wood=ai.wood,food=ai.food,issued=new Set(ai.queued)
+    const ready=ai.queued.filter(q=>trainJobs.has(q.job)&&q.elapsed+1/30>=jobs[q.job].time-1e-6)
     g.tick(1/30)
-    if(before<ai.active){
-      assert(order&&order.job!=='shoes'&&order.elapsed>=jobs[order.job].time-1e-6)
-      trained++
+    const spawned=ai.active-before
+    if(spawned>0){
+      assert(ready.length>=spawned,'Unit AI muncul sebelum waktunya')
+      trained+=spawned
     }
     if(ai.buildings.length>count){
       assert(wood-ai.wood>39)
       built++
     }
-    if(ai.queue.some(q=>q.job==='worker'&&!issued.has(q)))assert(food-ai.food>34)
+    if(ai.queued.some(q=>q.job==='worker'&&!issued.has(q)))assert(food-ai.food>34)
     assert(ai.available>=0)
     assert(ai.units.every(u=>u.kind==='worker'||u.kind==='scout'))
   }
@@ -300,12 +304,12 @@ test('T3: riset terikat bangunan, prasyarat unit, dan efek setelah selesai',()=>
   const pit={kind:'fightpit',x:s.altar.x+7,z:s.altar.z+7,hp:520,max:520,red:false,progress:1}
   s.buildings.push(pit)
   assert(s.hasBuilding('fightpit'))
-  s.queue.length=0
+  clearQueues(s)
   assert(s.enqueue('mace'))
   for(let i=0;i<1200 && !s.mace;i++) g.tick(1/30)
   assert.equal(s.mace,true)
   // Pastikan ada kapasitas agar satu-satunya penghalang maceman bukan lagi prasyarat riset.
-  s.queue.length=0
+  clearQueues(s)
   s.buildings.push({kind:'hut',x:s.altar.x-7,z:s.altar.z+7,hp:180,max:180,red:false,progress:1})
   assert(!s.reason('maceman').includes('Mace'))
   assert.equal(s.reason('maceman'),'')
@@ -389,7 +393,7 @@ test('Rally point: Worker baru langsung ke resource dan pasukan baru berkumpul d
   assert(target,'Tidak ada pohon target rally')
   assert(g.setRally(s.altar,target,target))
   assert.equal(s.altar.rally.resource,target)
-  s.queue=[{job:'worker',elapsed:12}]
+  s.altar.queue=[{job:'worker',elapsed:12}]
   const before=s.units.length
   g.train(s,0)
   assert.equal(s.units.length,before+1)
@@ -397,10 +401,11 @@ test('Rally point: Worker baru langsung ke resource dan pasukan baru berkumpul d
   assert.equal(worker.kind,'worker')
   assert.equal(worker.resource,target)
   const pit={kind:'fightpit',x:s.altar.x+8,z:s.altar.z+8,hp:520,max:520,red:false,progress:1}
+  pit.queue=[]
   s.buildings.push(pit)
   const ground={x:s.altar.x+6,z:s.altar.z}
   assert(g.setRally(pit,ground))
-  s.queue=[{job:'warrior',elapsed:16}]
+  pit.queue=[{job:'warrior',elapsed:16}]
   g.train(s,0)
   const warrior=s.units[s.units.length-1]
   assert.equal(warrior.kind,'warrior')
@@ -531,7 +536,7 @@ test('T4: Temple menjadi Elder\'s House, riset bisa dibatalkan, produksi tetap b
   assert(s.cancelEra())
   assert.equal(s.wood,1500)
   assert(!s.transition)
-  s.queue=[{job:'worker',elapsed:12}]
+  s.altar.queue=[{job:'worker',elapsed:12}]
   const units=s.units.length
   assert(s.startEra('europe',temple))
   g.tick(1/30)
@@ -612,7 +617,7 @@ test('T4: AI menjalankan transisi Zaman Perunggu dengan aturan yang sama',()=>{
 
 test('T4: Storage/Gathering Upgrade di Elder\'s House memakai besi dan menaikkan laju kayu',()=>{
   const g=new Game(),s=g.player
-  s.queue=[]
+  clearQueues(s)
   s.era='bronze'
   const elder={kind:'eldersHouse',x:s.altar.x,z:s.altar.z,hp:700,max:700,red:false,progress:1}
   s.buildings.push(elder)
@@ -623,4 +628,105 @@ test('T4: Storage/Gathering Upgrade di Elder\'s House memakai besi dan menaikkan
   for(let i=0;i<26*30&&!s.storage;i++)g.tick(1/30)
   assert.equal(s.storage,true)
   assert.equal(s.gatherRate('wood'),1.6)
+})
+
+test('T5: antrean per bangunan berjalan paralel, reserved gabungan, dan pembatalan per jenis',()=>{
+  const g=new Game(),s=g.player
+  clearQueues(s)
+  s.food=5000; s.wood=5000
+  const pit1={kind:'fightpit',x:s.altar.x+8,z:s.altar.z+8,hp:520,max:520,red:false,progress:1,queue:[]}
+  const pit2={kind:'fightpit',x:s.altar.x-8,z:s.altar.z+8,hp:520,max:520,red:false,progress:1,queue:[]}
+  const hut1={kind:'hut',x:s.altar.x+8,z:s.altar.z-8,hp:180,max:180,red:false,progress:1,queue:[]}
+  const hut2={kind:'hut',x:s.altar.x-8,z:s.altar.z-8,hp:180,max:180,red:false,progress:1,queue:[]}
+  s.buildings.push(pit1,pit2,hut1,hut2)
+  const result=s.enqueueMany('warrior',5,[pit1,pit2])
+  assert.equal(result.added,5)
+  assert.deepEqual(pit1.queue.map(q=>q.job),['warrior','warrior','warrior'])
+  assert.deepEqual(pit2.queue.map(q=>q.job),['warrior','warrior'])
+  assert.equal(s.reserved,5)
+  const food=s.food
+  assert.equal(s.cancelLast(pit1,'warrior'),1)
+  assert.equal(s.food,food+jobs.warrior.food)
+  assert.equal(pit1.queue.length,2)
+  assert.equal(s.cancelAll(pit1,'warrior'),1)
+  assert.equal(pit1.queue.length,1)
+  assert.equal(s.cancelAll(pit2,'warrior'),1)
+  assert.equal(pit2.queue.length,1)
+  assert.equal(s.reserved,2)
+  assert.equal(s.cancel(pit1,0),false)
+  assert.equal(s.cancelLast(pit1,'warrior'),0)
+  pit1.queue[0].elapsed=15.99
+  pit2.queue[0].elapsed=15.99
+  const before=s.units.length
+  g.train(s,0.02)
+  assert.equal(s.units.length,before+2)
+  assert.equal(pit1.queue.length,0)
+  assert.equal(pit2.queue.length,0)
+  assert.equal(s.reserved,0)
+})
+
+test('T5: batch berhenti saat pangan tidak cukup tanpa membuat stok negatif',()=>{
+  const g=new Game(),s=g.player
+  clearQueues(s)
+  const pit={kind:'fightpit',x:s.altar.x+8,z:s.altar.z+8,hp:520,max:520,red:false,progress:1,queue:[]}
+  const hut1={kind:'hut',x:s.altar.x+8,z:s.altar.z-8,hp:180,max:180,red:false,progress:1,queue:[]}
+  const hut2={kind:'hut',x:s.altar.x-8,z:s.altar.z-8,hp:180,max:180,red:false,progress:1,queue:[]}
+  s.buildings.push(pit,hut1,hut2)
+  s.food=120
+  const result=s.enqueueMany('warrior',5,[pit])
+  assert.equal(result.added,2)
+  assert.equal(result.reason,'Kurang pangan')
+  assert.equal(pit.queue.length,2)
+  assert.equal(s.food,30)
+  assert(s.food>=0)
+})
+
+test('T5: antrean perintah gather, attack, deliver, dan pembersihan oleh klik kanan biasa',()=>{
+  const g=new Game(),s=g.player
+  clearQueues(s)
+  const used=new Set(s.workers.map(w=>w.resource))
+  const targets=features.filter(f=>f.kind!=='stone'&&f.kind!=='iron'&&f.stock>0&&!f.gone&&g.visible(f)&&!used.has(f))
+    .sort((a,b)=>dist(a,s.altar)-dist(b,s.altar)).slice(0,2)
+  assert.equal(targets.length,2)
+  const [first,second]=targets
+  first.stock=1; second.stock=100
+  const worker=s.workers[0]
+  g.stop(worker); worker.orders=[{type:'gather',resource:first},{type:'gather',resource:second}]
+  g.nextOrder(worker)
+  assert.equal(worker.resource,first)
+  for(let i=0;i<30*60&&worker.resource!==second;i++)g.tick(1/30)
+  assert.equal(worker.resource,second)
+  // Antrean serang berpindah target setelah target pertama hancur.
+  const foe1=g.spawn(g.ai,'worker',{x:s.altar.x+15,z:s.altar.z})
+  const foe2=g.spawn(g.ai,'worker',{x:s.altar.x+17,z:s.altar.z})
+  foe1.hp=5; foe2.hp=5
+  const soldier=g.spawn(g.player,'warrior',{x:s.altar.x+11,z:s.altar.z})
+  soldier.orders=[{type:'attack',target:foe1},{type:'attack',target:foe2}]
+  g.nextOrder(soldier)
+  assert.equal(soldier.target,foe1)
+  for(let i=0;i<30*20&&soldier.target!==foe2;i++)g.tick(1/30)
+  assert.equal(soldier.target,foe2)
+  // Antrean deliver: Worker membawa pangan lalu menyetor ke Altar.
+  const carrier=s.workers[1]
+  g.stop(carrier); carrier.carry=5; carrier.carryType='food'
+  carrier.orders=[{type:'deliver',building:s.altar}]
+  g.nextOrder(carrier)
+  assert.equal(carrier.depositTarget,s.altar)
+  for(let i=0;i<30*20&&(carrier.orders.length||carrier.carry>0);i++)g.tick(1/30)
+  assert.equal(carrier.carry,0)
+  assert.equal(carrier.orders.length,0)
+  // Klik kanan biasa menghapus antrean sebelum menjalankan perintah baru.
+  soldier.orders=[{type:'move',to:{x:s.altar.x+30,z:s.altar.z}}]
+  assert(g.orderFrom(soldier,{x:s.altar.x+1,z:s.altar.z+5}))
+  assert.equal(soldier.orders,undefined)
+})
+
+test('T5: riset yang sedang berjalan tetap dapat dibatalkan dari antrean bangunan',()=>{
+  const g=new Game(),s=g.player
+  clearQueues(s)
+  assert(s.enqueue('shoes'))
+  assert.equal(s.wood,20)
+  assert.equal(s.cancelLast(s.altar,'shoes'),1)
+  assert.equal(s.wood,80)
+  assert.equal(s.altar.queue.length,0)
 })

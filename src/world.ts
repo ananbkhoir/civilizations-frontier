@@ -237,14 +237,16 @@ export class World {
   pick(g:Game,p:T.Vector2){
     const s={x:(p.x+1)*836,z:(1-p.y)*470.5}
     let best:Entity|undefined,d=Math.max(18,1672/this.width*.9)
-    for(const u of g.player.units){
+    for(const u of g.units){
+      if(u.red&&!g.visible(u))continue
       const v=dist(s,this.screen(u,floorY(u.x,u.z)+.92))
       if(v<d){best=u;d=v}
     }
     if(best)return best
     this.raycaster.setFromCamera(p,this.camera)
     let first=Infinity
-    for(const b of g.player.buildings){
+    for(const b of g.buildings){
+      if(b.red&&!g.visible(b))continue
       const mesh=this.buildings.get(b)
       if(!mesh)continue
       const hit=this.raycaster.intersectObject(mesh,false)[0]

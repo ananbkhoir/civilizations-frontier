@@ -1,8 +1,8 @@
 import {Vector2} from 'three'
-import {Game,jobs,isUnit,isFeature,titles} from './game.ts'
-import type {Job,Unit} from './game.ts'
-import type {Selectable} from './game.ts'
+import {Game,jobs,isUnit,isFeature,isTrainJob,titles} from './game.ts'
+import type {Job,Unit,UnitOrder,Selectable,Entity,Building} from './game.ts'
 import {blue,N,river,resourceOf,deep,dist,floorY,height,features,templePlots} from './land.ts'
+import type {Point} from './land.ts'
 import {World} from './world.ts'
 
 type Profile={name:string,speed:number,games:number,wins:number}
@@ -14,6 +14,8 @@ let pickingMove=false
 let attackMove=false
 let buildKind=''
 const buildingKeys=['hut','warehouse','fightpit','stonecutter','temple']
+const queueKinds=new Set(['altar','eldersHouse','fightpit','warehouse','stonecutter'])
+const queueBuildings=()=>g.selectedBuildings.filter(b=>b.hp>0&&queueKinds.has(b.kind))
 const keys=new Set<string>()
 let g:Game,world:World,profile:Profile,persist:()=>void
 let last=0,uiTime=0
@@ -57,7 +59,8 @@ function actions(){
     }
     return
   }
-  if(g.selectedUnits.length+g.selectedBuildings.length>1){
+  const sameKindBuildings=g.selectedBuildings.length>1&&g.selectedUnits.length===0&&g.selectedBuildings.every(b=>b.kind===g.selectedBuildings[0].kind)
+  if(g.selectedUnits.length+g.selectedBuildings.length>1&&!sameKindBuildings){
     html=action('focus','Lihat lokasi','⌖','Pusatkan kamera ke pilihan')
     if(previousActions!==html){
       $('#actions').innerHTML=html
@@ -67,9 +70,13 @@ function actions(){
   }
   const move=action('move','Bergerak','→',pickingMove?'Klik tujuan':'Pilih lokasi')
   const bJob=(id:string,label:string,icon:string,help='')=>{
-    const reason=s.reason(id as any); const j=(jobs as any)[id];
+    const job=id as Job
+    const target=g.selectedBuildings.find(b=>s.supports(job,b))
+    const reason=s.reason(job,target)
+    const j=(jobs as any)[id]
     const price=[j.food?j.food+' pangan':'',j.wood?j.wood+' kayu':'',j.iron?j.iron+' besi':''].filter(Boolean).join(' + ')||'-'
-    return action(id,label,icon,price+' · '+j.time+' dtk',reason,help||descriptions[id]||label)
+    const shortcuts=isTrainJob(id)?' · Klik: 1 · Shift/kanan: 5 · Ctrl+kanan: 25':''
+    return action(id,label,icon,price+' · '+j.time+' dtk',reason,(help||descriptions[id]||label)+shortcuts)
   }
   const bBuild=(id:string,label:string,icon:string)=>{
     const j=(jobs as any)[id]; const reason=s.reasonBuild(id as any)
@@ -131,19 +138,24 @@ function actions(){
   }
 }
 function orders(){
-  const s=g.player,head=s.queue[0]
-  const job=head&&jobs[head.job]
-  const signature=s.queue.map(q=>q.job).join('/')
+  const selected=queueBuildings()
+  const rows=selected.flatMap((b,bi)=>(b.queue??[]).map((q,qi)=>({b,bi,q,qi,job:q.job})))
+  const signature=rows.length?rows.map(r=>r.bi+':'+r.qi+':'+r.job).join('/'):'none'
   if(signature!==previousOrders||!$('#queue').childElementCount){
-    $('#queue').innerHTML=s.queue.map(({job},i)=>{
-      const title='Batalkan '+jobs[job].name+' • biaya dikembalikan'
-      return `<button data-cancel="${i}" title="${title}" aria-label="${title}" style="background-image:var(--${job}, none)">${job==='shoes'?'➟':''}</button>`
+    $('#queue').innerHTML=rows.map(({bi,qi,job})=>{
+      const title='Klik kiri: batalkan 1 '+jobs[job].name+' · klik kanan/Ctrl+klik: batalkan semua'
+      return `<button data-building="${bi}" data-job="${job}" data-active="${qi===0?1:0}" class="${qi===0?'active':''}" title="${title}" aria-label="${title}" style="background-image:var(--${job}, none)">${job==='shoes'?'➟':''}</button>`
     }).join('')||'<small>Antrean kosong</small>'
     previousOrders=signature
   }
-  const house=g.selected?.kind==='eldersHouse'?"Elder's House":'Altar'
-  write('#next',head?house+' · '+job.name+' · '+Math.ceil(job.time-head.elapsed)+' dtk':house+' · siap')
-  ;($('#progress') as HTMLProgressElement).value=head?head.elapsed/job.time:0
+  const primary=selected.find(b=>(b.queue?.length??0)>0)||selected[0]
+  const head=primary?.queue?.[0]
+  const job=head&&jobs[head.job]
+  const many=selected.length>1
+  const name=primary?(primary.kind==='eldersHouse'?"Elder's House":(titles[primary.kind]||primary.kind)):'Antrean'
+  if(head&&job)write('#next',(many?selected.length+' bangunan':name)+' · '+job.name+' · '+Math.ceil(job.time-head.elapsed)+' dtk')
+  else write('#next',selected.length?(many?selected.length+' bangunan · siap':name+' · siap'):'Antrean kosong')
+  ;($('#progress') as HTMLProgressElement).value=head&&job?Math.min(1,head.elapsed/job.time):0
 }
 function update(){
   const side=g.player,rate=side.production,item=g.selected
@@ -151,7 +163,8 @@ function update(){
   const total=units.length+buildings.length
   const multiple=total>1
   $('footer').hidden=!item
-  $('#orders').hidden=!(item&&(item.kind==='altar'||item.kind==='eldersHouse'))
+  const queues=queueBuildings()
+  $('#orders').hidden=!(queues.length&&g.selectedUnits.length===0&&queues.length===g.selectedBuildings.length)
   if(side.units.some(u=>u.kind==='scout'&&u.x>river(u.z)+3.5))explored=true
   write('#nation',profile.name)
   const era=side.era==='bronze'?'Zaman Perunggu':'Zaman Batu'
@@ -262,6 +275,7 @@ function update(){
   }
   orders()
   actions()
+  $('footer').classList.toggle('dense',$('#actions').children.length>=5)
   uiTime=g.t
 }
 function start(save:Profile,difficulty:number,store:()=>void){
@@ -334,11 +348,32 @@ $('#shortcuts').onclick=e=>{
   const kind=(e.target as HTMLElement).closest('button')?.dataset.focus
   if(kind)focus(kind)
 }
+function queueTarget(btn:HTMLElement){
+  const building=queueBuildings()[Number(btn.dataset.building||0)]
+  const job=btn.dataset.job as Job|undefined
+  return building&&job?{building,job}:undefined
+}
 $('#queue').onclick=e=>{
-  const n=(e.target as HTMLElement).closest('button')?.dataset.cancel
-  if(n===undefined)return
-  g.player.cancel(Number(n))
-  g.msg='Pesanan dibatalkan • biaya kembali'
+  const btn=(e.target as HTMLElement).closest('button')
+  if(!btn)return
+  const target=queueTarget(btn)
+  if(!target)return
+  const {building,job}=target
+  const removed=e.ctrlKey?g.player.cancelAll(building,job):g.player.cancelLast(building,job)
+  if(removed)g.msg=removed+' '+jobs[job].name+' dibatalkan'
+  else if(btn.dataset.active==='1')g.msg=isTrainJob(job)?'Sedang dilatih':'Sedang diteliti'
+  else g.msg='Antrean kosong'
+  update()
+}
+$('#queue').oncontextmenu=e=>{
+  const btn=(e.target as HTMLElement).closest('button')
+  if(!btn)return
+  e.preventDefault()
+  const target=queueTarget(btn)
+  if(!target)return
+  const {building,job}=target
+  const removed=g.player.cancelAll(building,job)
+  g.msg=removed?removed+' '+jobs[job].name+' dibatalkan':(btn.dataset.active==='1'?(isTrainJob(job)?'Sedang dilatih':'Sedang diteliti'):'Antrean kosong')
   update()
 }
 function explore(u:Unit){
@@ -355,7 +390,7 @@ function explore(u:Unit){
   }
   g.msg='Tidak ada tujuan baru dalam jangkauan'
 }
-function command(id:string){
+function command(id:string,count=1){
   const u=g.selected,s=g.player
   g.msg=''
   pickingMove=false
@@ -379,7 +414,14 @@ function command(id:string){
   const allJobs=['worker','scout','warrior','slinger','maceman','shoes','berry','firewood','mace','leatherShoes','leatherSling','boneArmor','strength','wickerSling','storage']
   if((u.kind==='altar'||u.kind==='fightpit'||u.kind==='warehouse'||u.kind==='stonecutter'||u.kind==='eldersHouse') && allJobs.includes(id)){
     const job=id as Job
-    if(!s.enqueue(job)) g.msg = s.reason(job)==='Perlu Hut' ? 'Kapasitas penuh — pilih Worker lalu bangun Hut' : s.reason(job)
+    const targets=g.selectedBuildings.filter(b=>s.supports(job,b))
+    if(!targets.length) g.msg=s.reason(job)||'Tidak tersedia di bangunan ini'
+    else{
+      const {added,reason}=s.enqueueMany(job,count,targets)
+      const friendly=reason==='Perlu Hut'?'Kapasitas penuh — pilih Worker lalu bangun Hut':reason
+      if(added<count)g.msg=(added?added+' '+jobs[job].name+' ditambahkan · ':'')+friendly
+      else if(count>1)g.msg=added+' '+jobs[job].name+' ditambahkan'
+    }
   }else if(buildIds.includes(id) && u.kind==='worker'){
     if(g.placing===id) cancelBuild()
     else { const r=s.reasonBuild(id as any); if(r) g.msg=r; else g.placing=id as any }
@@ -399,9 +441,27 @@ function command(id:string){
   update()
 }
 function cancelBuild(){g.placing='';g.msg='Pembangunan dibatalkan'}
+function queueOrder(unit:Unit,order:UnitOrder){
+  ;(unit.orders??=[]).push(order)
+}
+function queueMove(unit:Unit,to:Point){
+  if(!(unit.orders&&unit.orders.length)&&!unit.path.length)g.stop(unit)
+  queueOrder(unit,{type:'move',to:{x:to.x,z:to.z}})
+}
 $('#actions').onclick=e=>{
-  const id=(e.target as HTMLElement).closest('button')?.dataset.action
-  if(id)command(id)
+  const button=(e.target as HTMLElement).closest('button')
+  if(!button||button.hasAttribute('disabled'))return
+  const id=button.dataset.action
+  if(!id)return
+  if(isTrainJob(id))command(id,e.shiftKey?5:1)
+  else command(id)
+}
+$('#actions').oncontextmenu=e=>{
+  const button=(e.target as HTMLElement).closest('button')
+  if(!button)return
+  e.preventDefault()
+  const id=button.dataset.action
+  if(id&&isTrainJob(id)&&!button.hasAttribute('disabled'))command(id,e.ctrlKey?25:5)
 }
 const ndc=(e:MouseEvent,el=canvas)=>{
   const r=el.getBoundingClientRect()
@@ -548,13 +608,16 @@ canvas.onpointerup=e=>{
       const unit=isUnit(target)
       const now=performance.now()
       const double=lastClick&&lastClick.kind===target.kind&&lastClick.unit===unit&&now-lastClick.time<400&&Math.hypot(e.clientX-lastClick.x,e.clientY-lastClick.y)<16
-      if(double){
-        if(unit){
-          const group=g.player.units.filter(v=>!v.dead&&v.kind===target.kind&&world.onScreen(v,floorY(v.x,v.z)+.92))
-          g.selectGroup(group as any,[])
-        }else{
-          const group=g.player.buildings.filter(b=>b.hp>0&&b.kind===target.kind&&world.onScreen(b,height(b.x,b.z)+1))
-          g.selectGroup([],group as any)
+      const ctrlGroup=e.ctrlKey&&!(target as any).red
+      if(double||ctrlGroup){
+        if(!(target as any).red){
+          if(unit){
+            const group=g.player.units.filter(v=>!v.dead&&v.kind===target.kind&&world.onScreen(v,floorY(v.x,v.z)+.92))
+            g.selectGroup(group as any,[])
+          }else{
+            const group=g.player.buildings.filter(b=>b.hp>0&&b.kind===target.kind&&world.onScreen(b,height(b.x,b.z)+1))
+            g.selectGroup([],group as any)
+          }
         }
         lastClick=undefined
       }else{
@@ -571,61 +634,73 @@ canvas.onpointerup=e=>{
   }else if(click.button===2){
     lastClick=undefined
     if(attackMove){ attackMove=false; g.msg=''; pickingMove=false; update(); return }
+    const selectedUnits=g.selectedUnits.length?g.selectedUnits:(u&&isUnit(u)?[u as Unit]:[])
+    const workers=selectedUnits.filter(unit=>unit.kind==='worker')
+    const targetEntity=target&&!('stock' in target)?target as Entity:undefined
+    const ownBuilding=targetEntity&&!targetEntity.red&&'progress' in targetEntity?targetEntity as Building:undefined
+    const shift=e.shiftKey
     const rallyBuilding=g.selectedBuildings.length===1?g.selectedBuildings[0]:undefined
     if(rallyBuilding&&!rallyBuilding.red&&(rallyBuilding.kind==='altar'||rallyBuilding.kind==='fightpit')&&(resource||to)){
       const point=resource||to!
       if(g.setRally(rallyBuilding,point,resource))world.mark(point,g.t)
-    }else if(target && !('stock' in target) && (target as any).red && u && isUnit(u)){
-      // attack enemy
-      const group=g.selectedUnits.length?g.selectedUnits:[u as Unit]
-      let any=false
-      for(const unit of group){ unit.orders=undefined; if(g.attack(unit as any,target as any))any=true }
-      if(any)world.mark(target as any,g.t)
-    }else if(target && !('stock' in target) && !(target as any).red && 'progress' in target && (target as any).progress<1 && u && isUnit(u) && u.kind==='worker'){
-      const group=g.selectedUnits.length?g.selectedUnits:[u as Unit]
-      let any=false
-      for(const unit of group){ unit.orders=undefined; if(unit.kind==='worker'&&g.resume(unit as any,target as any))any=true }
-      g.msg=any?'Konstruksi dilanjutkan':'Lokasi tidak terjangkau'
-    }else if(target && !('stock' in target) && !(target as any).red && 'progress' in target && (target as any).progress>=1 && u && isUnit(u) && g.selectedUnits.some(unit=>unit.kind==='worker'&&unit.carry>0)){
-      const group=(g.selectedUnits.length?g.selectedUnits:[u as Unit]).filter(unit=>unit.kind==='worker'&&unit.carry>0)
-      let any=false
-      for(const worker of group){ worker.orders=undefined; if(g.deliver(worker as any,target as any))any=true }
-      if(any)world.mark(target as any,g.t)
-      else g.msg='Tidak terjangkau'
-    }else if(to && u && isUnit(u)){
-      const pickedUnits=g.selectedUnits.length?g.selectedUnits:[u as Unit]
+    }else if(targetEntity&&targetEntity.red){
+      const attackers=selectedUnits.filter(unit=>g.canFight(unit))
+      if(attackers.length){
+        if(shift){
+          for(const unit of attackers)queueOrder(unit,{type:'attack',target:targetEntity})
+          world.mark(targetEntity,g.t)
+        }else{
+          let any=false
+          for(const unit of attackers){ unit.orders=undefined; if(g.attack(unit,targetEntity))any=true }
+          if(any)world.mark(targetEntity,g.t)
+        }
+      }
+    }else if(ownBuilding&&ownBuilding.progress<1&&workers.length){
+      if(shift){
+        for(const worker of workers)queueOrder(worker,{type:'build',building:ownBuilding})
+      }else{
+        let any=false
+        for(const worker of workers){ worker.orders=undefined; if(g.resume(worker,ownBuilding))any=true }
+        g.msg=any?'Konstruksi dilanjutkan':'Lokasi tidak terjangkau'
+      }
+    }else if(ownBuilding&&ownBuilding.progress>=1&&workers.some(unit=>unit.carry>0)){
+      const carriers=workers.filter(unit=>unit.carry>0)
+      if(shift){
+        for(const worker of carriers)queueOrder(worker,{type:'deliver',building:ownBuilding})
+        world.mark(ownBuilding,g.t)
+      }else{
+        let any=false
+        for(const worker of carriers){ worker.orders=undefined; if(g.deliver(worker,ownBuilding))any=true }
+        if(any)world.mark(ownBuilding,g.t)
+        else g.msg='Tidak terjangkau'
+      }
+    }else if(to&&selectedUnits.length){
       if(resource){
         const type=resourceOf(resource,g.player.era)
-        const workers=pickedUnits.filter(unit=>unit.kind==='worker')
         if(type&&workers.length){
-          let any=false
-          for(const worker of workers){ worker.orders=undefined; if(g.gather(worker as any,resource))any=true }
-          g.msg=any?'':'Sumber daya tidak terjangkau'
+          if(shift){
+            for(const worker of workers)queueOrder(worker,{type:'gather',resource})
+            world.mark(resource,g.t)
+          }else{
+            let any=false
+            for(const worker of workers){ worker.orders=undefined; if(g.gather(worker,resource))any=true }
+            g.msg=any?'':'Sumber daya tidak terjangkau'
+          }
         }else if(!type&&workers.length){
           g.msg='Tidak bisa ditambang'
         }else{
           let moved=false
-          for(const uu of pickedUnits){
-            if(e.shiftKey){
-              if(!(uu.orders&&uu.orders.length)&&!uu.path.length)g.stop(uu as any)
-              ;(uu.orders??=[]).push({type:'move',to:{x:to.x,z:to.z}})
-            }else{
-              uu.orders=undefined
-              if(g.orderFrom(uu as any,to))moved=true
-            }
+          for(const unit of selectedUnits){
+            if(shift)queueMove(unit,to)
+            else{ unit.orders=undefined; if(g.orderFrom(unit,to))moved=true }
           }
           if(moved)world.mark(to,g.t)
         }
       }else{
         let moved=false
-        for(const uu of pickedUnits){
-          if(e.shiftKey){
-            if(!(uu.orders&&uu.orders.length)&&!uu.path.length)g.stop(uu as any)
-            ;(uu.orders??=[]).push({type:'move',to:{x:to.x,z:to.z}})
-          }else{
-            uu.orders=undefined
-            if((g as any).orderFrom(uu,to))moved=true
-          }
+        for(const unit of selectedUnits){
+          if(shift)queueMove(unit,to)
+          else{ unit.orders=undefined; if(g.orderFrom(unit,to))moved=true }
         }
         if(moved) world.mark(to,g.t)
       }

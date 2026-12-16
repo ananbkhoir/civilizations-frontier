@@ -1,8 +1,17 @@
-# Civilizations Frontier — Tahap 4 (Zaman Perunggu)
+# Civilizations Frontier — Tahap 5 (Kontrol Produksi & Antrean Perintah)
 
 Buka **index.html** di Edge atau Chrome dengan WebGL 2 aktif, lalu pilih **Main → Mulai pertandingan**. Semua aset dan mesin 3D tersedia lokal.
 
-Tahap 4 melanjutkan Tahap 3 dengan transisi Zaman Perunggu melalui Temple, Elder's House, serta ekonomi batu dan besi. Aturan desain ada di [ATURAN-GAME.md](ATURAN-GAME.md), cakupan Tahap 4 di [TAHAP-4.md](TAHAP-4.md), histori Tahap 3 di [TAHAP-3.md](TAHAP-3.md), serta atribusi pengerjaan di [JEJAK-PENGERJAAN.md](JEJAK-PENGERJAAN.md).
+Tahap 5 melengkapi kontrol produksi dan perintah bergaya RTS: antrean per bangunan, batch unit, pembatalan antrean, seleksi banyak bangunan, dan antrean perintah unit. Aturan desain ada di [ATURAN-GAME.md](ATURAN-GAME.md), cakupan Tahap 5 di [TAHAP-5.md](TAHAP-5.md), histori Tahap 4 di [TAHAP-4.md](TAHAP-4.md), serta atribusi pengerjaan di [JEJAK-PENGERJAAN.md](JEJAK-PENGERJAAN.md).
+
+## Yang baru di Tahap 5
+
+- **Antrean per bangunan**: Altar, Elder's House, Fight Pit, Warehouse, dan Stonecutter memproses antreannya masing-masing secara paralel. Reserved populasi dihitung dari semua antrean.
+- **Batch produksi**: klik kiri = 1 unit, Shift + klik kiri atau klik kanan = 5 unit, Ctrl + klik kanan = 25 unit. Batch berhenti aman bila pangan/populasi tidak cukup.
+- **Pembatalan antrean**: klik kiri ikon antrean membatalkan 1 unit terakhir dari jenis itu; klik kanan atau Ctrl + klik kiri membatalkan seluruh antrean jenis itu tanpa membatalkan unit yang sedang dilatih. Biaya dikembalikan penuh.
+- **Seleksi banyak bangunan**: Ctrl + klik atau klik ganda memilih semua bangunan sejenis yang terlihat. Produksi Shift/klik kanan dibagi rata ke seluruh bangunan terpilih.
+- **Antrean perintah unit**: Shift + klik kanan mengantre move, gather, attack, build, dan deliver. Setelah target hancur/habis, unit lanjut ke perintah berikutnya. Klik kanan biasa menghapus antrean lama.
+- **Target musuh**: unit dan bangunan musuh yang terlihat kini bisa diklik kanan untuk diserang atau diantrekan serangannya.
 
 ## Yang baru di Tahap 4
 
@@ -30,12 +39,17 @@ Tahap 4 melanjutkan Tahap 3 dengan transisi Zaman Perunggu melalui Temple, Elder
 | Klik kiri unit/bangunan | Pilih dan tampilkan panel aksi |
 | Klik kiri area kosong | Batalkan pilihan |
 | Klik dua kali unit/bangunan | Pilih semua unit/bangunan sejenis yang tampil di layar |
+| Ctrl + klik kiri unit/bangunan | Pilih semua unit/bangunan sejenis yang tampil di layar |
 | Seret klik kiri | Pilih semua unit (diutamakan) atau bangunan sendiri di dalam kotak seleksi |
 | Klik kiri semak beri/pohon/batu | Pilih satu sumber daya dan lihat sisa stoknya |
 | Klik kanan sumber daya | Semua Worker terpilih mengumpulkan sumber daya itu |
-| Shift + klik kanan tanah | Antre beberapa titik tujuan untuk unit terpilih |
+| Shift + klik kanan tanah/sumber daya/bangunan | Antre perintah move, gather, build, deliver, atau attack untuk unit terpilih |
+| Klik kanan biasa | Hapus antrean perintah lama lalu jalankan perintah baru |
 | Klik kanan saat Altar/Fight Pit terpilih | Atur rally point ke tanah atau sumber daya |
 | Klik kanan bangunan saat Worker membawa resource | Setor resource ke bangunan itu |
+| Klik ikon unit di panel bangunan | +1 unit; Shift + klik = +5; klik kanan = +5; Ctrl + klik kanan = +25 |
+| Klik kiri ikon antrean | Batalkan 1 unit terakhir dari jenis itu |
+| Klik kanan / Ctrl + klik kiri ikon antrean | Batalkan semua antrean jenis itu kecuali unit aktif |
 | Shift + klik saat menempatkan bangunan | Antre beberapa bangunan untuk dibangun berurutan |
 | Q lalu klik kiri | Serang-gerak unit terpilih; Esc atau klik kanan membatalkan |
 | Klik kanan tanah / unit / bangunan | Perintah pindah atau serang |
@@ -44,7 +58,7 @@ Tahap 4 melanjutkan Tahap 3 dengan transisi Zaman Perunggu melalui Temple, Elder
 | 1, 2, 3 | Pilih aksi berdasarkan urutan di panel kanan bawah |
 | Esc | Batalkan penempatan atau jeda |
 
-Panel aksi mengikuti objek terpilih: Altar (Worker/Scout/Fur Shoes), Temple (riset Europe/Asia), Elder's House (Worker, Storage/Gathering Upgrade, tombol Iron Age/Mapping), Worker (semua bangunan; kumpul lewat klik kanan), Warehouse/Fight Pit/Stonecutter (produksi & riset), unit militer (gerak/serang via klik kanan). Beberapa Worker terpilih yang ditugaskan ke fondasi yang sama membangun lebih cepat. Rally point Altar/Fight Pit membuat unit baru langsung menuju titik itu.
+Panel aksi mengikuti objek terpilih: Altar (Worker/Scout/Fur Shoes), Temple (riset Europe/Asia), Elder's House (Worker, Storage/Gathering Upgrade, tombol Iron Age/Mapping), Worker (semua bangunan; kumpul lewat klik kanan), Warehouse/Fight Pit/Stonecutter (produksi & riset), unit militer (gerak/serang via klik kanan). Panel antrean menampilkan antrean bangunan yang dipilih (gabungan bila banyak bangunan sejenis dipilih). Beberapa Worker terpilih yang ditugaskan ke fondasi yang sama membangun lebih cepat. Rally point Altar/Fight Pit membuat unit baru langsung menuju titik itu.
 
 Sumber daya alam bersifat terbatas. Semak beri dan bongkahan batu langsung lenyap saat stok habis. Pohon roboh saat stoknya habis, lalu menghilang beberapa detik kemudian sehingga lahan bisa dibangun. Di Zaman Batu batu dan besi belum bisa ditambang; keduanya terbuka setelah masuk Zaman Perunggu.
 
@@ -74,9 +88,9 @@ Node.js 22.13+ dan npm. Dari akar proyek:
 - `npm ci` — pasang dependensi.
 - `npm run build` — cek TypeScript + bundle Vite.
 - `npm run dev` — kompilasi ulang saat kode berubah.
-- `npm test` — 29 tes simulasi (fondasi Tahap 2.5 + penerimaan Tahap 3 dan 4).
+- `npm test` — 33 tes simulasi (fondasi Tahap 2.5 + penerimaan Tahap 3, 4, dan 5).
 - `npm run test:browser` — uji Edge (Playwright) dengan tangkapan layar di `test-results/`.
 
 Kode: simulasi `src/game.ts`, medan/navigasi `src/land.ts` & `src/terrain.ts`, model low-poly prosedural `src/models.ts`, render/picking `src/world.ts`, input/HUD `src/main.ts`, lobi `game.js`. Peta tetap dengan tiga penyeberangan dangkal. Lisensi Three.js ada di `dist/.vite/license.md`.
 
-Dokumen terkait: [cakupan Tahap 2.5](TAHAP-2.5.md), [aturan desain](ATURAN-GAME.md), [Tahap 3](TAHAP-3.md), [Tahap 4](TAHAP-4.md), [rencana Tahap 5](TAHAP-5.md), [jejak pengerjaan](JEJAK-PENGERJAAN.md).
+Dokumen terkait: [cakupan Tahap 2.5](TAHAP-2.5.md), [aturan desain](ATURAN-GAME.md), [Tahap 3](TAHAP-3.md), [Tahap 4](TAHAP-4.md), [Tahap 5](TAHAP-5.md), [jejak pengerjaan](JEJAK-PENGERJAAN.md).

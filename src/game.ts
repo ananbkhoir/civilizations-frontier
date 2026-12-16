@@ -60,8 +60,14 @@ export const titles:Record<string,string>={
 }
 export type BuildingKind=BuildKind|'altar'|'bulwark'|'eldersHouse'
 export type RallyPoint=Point & {resource?:Feature}
-export type Building=Point & {kind:BuildingKind,red:boolean,hp:number,max:number,progress:number,rally?:RallyPoint,culture?:EraCulture}
-export type UnitOrder={type:'move',to:Point}|{type:'build',building:Building}
+export type QueueItem={job:Job,elapsed:number}
+export type Building=Point & {kind:BuildingKind,red:boolean,hp:number,max:number,progress:number,rally?:RallyPoint,culture?:EraCulture,queue?:QueueItem[]}
+export type UnitOrder=
+  |{type:'move',to:Point}
+  |{type:'build',building:Building}
+  |{type:'gather',resource:Feature}
+  |{type:'attack',target:Entity}
+  |{type:'deliver',building:Building}
 export type Unit=Point & {
   kind:UnitKind,red:boolean,hp:number,max:number,heading:number,walk:number,
   path:Point[],goal:Point,moving:boolean,working:boolean,resource?:Feature,site?:Building,
@@ -72,6 +78,7 @@ export type Entity=Building|Unit
 export type Selectable = Entity | Feature
 export const isUnit=(item:Selectable|undefined):item is Unit=> !!item && 'kind' in item && 'path' in (item as any)
 export const isFeature=(item:Selectable|undefined):item is Feature=> !!item && 'stock' in (item as any) && !('hp' in (item as any))
+export const isTrainJob=(job:string):job is TrainJob=> job in trainDefs
 export const gatherReach=1.65
 const buildReach=2.8
 export const treeLinger=2.5
@@ -83,7 +90,7 @@ const unitSpeedBase:Record<UnitKind,number>={worker:2.4,scout:4.35,warrior:2.9,s
 
 function structure(kind:BuildingKind,p:Point,enemy:boolean,progress=kind==='altar'||kind==='bulwark'?1:0):Building{
   const hp=kind==='altar'?900:kind==='bulwark'?480:buildDefs[kind as BuildKind].hp
-  return {kind,x:p.x,z:p.z,hp,max:hp,red:enemy,progress}
+  return {kind,x:p.x,z:p.z,hp,max:hp,red:enemy,progress,queue:[]}
 }
 function isResearch(job:Job):job is ResearchJob{ return job in researchDefs }
 function isTrain(job:Job):job is TrainJob{ return job in trainDefs }
@@ -94,7 +101,6 @@ export class Settlement{
   tower:Building
   buildings:Building[]=[]
   units:Unit[]=[]
-  queue:{job:Job,elapsed:number}[]=[]
   shoes=false; berry=false; firewood=false; mace=false; leatherShoes=false; leatherSling=false; boneArmor=false; strength=false; wickerSling=false
   storage=false
   era:Era='stone'
@@ -118,7 +124,8 @@ export class Settlement{
   get huts(){return this.buildings.filter(b=>b.kind==='hut'&&b.progress===1).length}
   get limit(){return capacity+3*this.huts}
   get active(){return this.units.filter(u=>!u.dead).length}
-  get reserved(){return this.queue.reduce((sum,q)=>sum+(isTrain(q.job)?trainDefs[q.job].pop:0),0)}
+  get queued(){return this.buildings.flatMap(b=>b.queue??[])}
+  get reserved(){return this.queued.reduce((sum,q)=>sum+(isTrain(q.job)?trainDefs[q.job].pop:0),0)}
   get available(){return this.limit-this.active-this.reserved}
   get production(){
     const rates={food:0,wood:0,iron:0}
@@ -132,6 +139,22 @@ export class Settlement{
   }
   hasBuilding(kind:BuildingKind){return this.buildings.some(b=>b.kind===kind&&b.progress===1)}
   hasResearch(job:ResearchJob){return (this as any)[job]===true}
+  hasQueued(job:Job){return this.buildings.some(b=>(b.queue??[]).some(q=>q.job===job))}
+  supports(job:Job,b:Building){
+    if(b.red!==this.red||b.hp<=0||b.progress<1||!this.buildings.includes(b))return false
+    if(isTrain(job)){
+      const at=trainDefs[job].at
+      if(at==='altar')return b.kind==='altar'||b.kind==='eldersHouse'
+      return b.kind===at
+    }
+    const at=researchDefs[job].at
+    if(at==='altar')return b.kind==='altar'
+    if(at==='eldersHouse')return b.kind==='eldersHouse'
+    return b.kind===at
+  }
+  targetBuilding(job:Job){
+    return this.buildings.filter(b=>this.supports(job,b)).sort((a,b)=>(a.queue?.length??0)-(b.queue?.length??0))[0]
+  }
   researchedCount(){return ['shoes','berry','firewood','mace','leatherShoes','leatherSling','boneArmor','strength','wickerSling','storage'].filter(k=>(this as any)[k]).length}
   speed(unit:Unit){
     let s=unitSpeedBase[unit.kind]
@@ -162,13 +185,21 @@ export class Settlement{
     const drops=this.buildings.filter(b=>b.progress===1&&(b===this.altar||b.kind==='warehouse'))
     return drops[0]||this.altar
   }
-  reason(job:Job){
+  reason(job:Job,building?:Building){
+    if(building){
+      if(building.progress<1)return 'Belum selesai'
+      if(!this.supports(job,building))return 'Tidak tersedia di bangunan ini'
+    }
     if(isResearch(job)){
       if(this.hasResearch(job))return 'Sudah diteliti'
-      if(this.queue.some(q=>q.job===job))return 'Dalam antrean'
+      if(this.hasQueued(job))return 'Dalam antrean'
       const def=researchDefs[job]
-      if(def.at!=='altar'&&!this.hasBuilding(def.at as BuildingKind))
-        return 'Perlu '+(def.at==='eldersHouse'?"Elder's House":buildDefs[def.at as BuildKind].name)
+      if(!building){
+        if(def.at==='altar'&&!this.hasBuilding('altar'))return 'Perlu Altar'
+        if(def.at==='eldersHouse'&&!this.hasBuilding('eldersHouse'))return "Perlu Elder's House"
+        if(def.at!=='altar'&&def.at!=='eldersHouse'&&!this.hasBuilding(def.at as BuildingKind))
+          return 'Perlu '+buildDefs[def.at as BuildKind].name
+      }
       if(job==='leatherSling'&& !this.hasBuilding('stonecutter'))return 'Perlu Stonecutter'
       if(this.food<def.food)return 'Kurang pangan'
       if(this.wood<def.wood)return 'Kurang kayu'
@@ -178,7 +209,7 @@ export class Settlement{
     }
     const def=trainDefs[job]
     if(this.available<def.pop)return 'Perlu Hut'
-    if(def.at==='fightpit'&&!this.hasBuilding('fightpit'))return 'Perlu Fight Pit'
+    if(!building&&def.at==='fightpit'&&!this.hasBuilding('fightpit'))return 'Perlu Fight Pit'
     if(job==='slinger'&&!this.hasBuilding('stonecutter'))return 'Perlu Stonecutter'
     if(job==='maceman'&&!this.mace)return 'Perlu riset Mace'
     if(this.food<def.food)return 'Kurang pangan'
@@ -190,19 +221,58 @@ export class Settlement{
     if(this.wood<buildDefs[kind].wood)return 'Kurang kayu'
     return ''
   }
-  enqueue(job:Job){
-    const r=this.reason(job); if(r)return false
+  enqueue(job:Job,building?:Building){
+    const target=building??this.targetBuilding(job)
+    if(!target)return false
+    const r=this.reason(job,target); if(r)return false
     const def=isResearch(job)?researchDefs[job]:trainDefs[job]
     this.food-=def.food; this.wood-=def.wood
     if(isResearch(job)&&(def as any).iron)this.iron-=(def as any).iron
-    this.queue.push({job,elapsed:0}); return true
+    ;(target.queue??=[]).push({job,elapsed:0}); return true
   }
-  cancel(i:number){
-    if(!Number.isInteger(i)||!this.queue[i])return
-    const [q]=this.queue.splice(i,1)
-    const def=isResearch(q.job)?researchDefs[q.job]:trainDefs[q.job]
+  enqueueMany(job:Job,count:number,buildings:Building[]=[]){
+    const result={added:0,reason:''}
+    for(let i=0;i<count;i++){
+      if(isResearch(job)&&i>0)break
+      const target=buildings.length?buildings[i%buildings.length]:undefined
+      const why=this.reason(job,target)
+      if(why){result.reason=why;break}
+      if(!this.enqueue(job,target)){result.reason=why||'Tidak bisa';break}
+      result.added++
+    }
+    return result
+  }
+  private refund(job:Job){
+    const def=isResearch(job)?researchDefs[job]:trainDefs[job]
     this.food+=def.food; this.wood+=def.wood
-    if(isResearch(q.job)&&(def as any).iron)this.iron+=(def as any).iron
+    if(isResearch(job)&&(def as any).iron)this.iron+=(def as any).iron
+  }
+  cancel(building:Building,index:number){
+    const q=building.queue
+    if(!q||!Number.isInteger(index)||index<0||index>=q.length)return false
+    if(index===0&&isTrain(q[0].job))return false
+    const [item]=q.splice(index,1)
+    this.refund(item.job)
+    return true
+  }
+  cancelLast(building:Building,job:Job){
+    const q=building.queue
+    if(!q)return 0
+    const floor=isResearch(job)?0:1
+    for(let i=q.length-1;i>=floor;i--){
+      if(q[i].job===job){ q.splice(i,1); this.refund(job); return 1 }
+    }
+    return 0
+  }
+  cancelAll(building:Building,job:Job){
+    const q=building.queue
+    if(!q)return 0
+    let removed=0
+    const floor=isResearch(job)?0:1
+    for(let i=q.length-1;i>=floor;i--){
+      if(q[i].job===job){ q.splice(i,1); this.refund(job); removed++ }
+    }
+    return removed
   }
   startEra(culture:EraCulture,temple:Building){
     if(this.era!=='stone'||this.transition||temple.kind!=='temple'||temple.red!==this.red||temple.progress<1||!this.buildings.includes(temple)||this.wood<500)return false
@@ -293,34 +363,34 @@ export class Game {
   }
 
   private train(side:Settlement,dt:number){
-    // process all production buildings queues? simple: one queue per side like before, but execute at correct building
-    const q=side.queue[0]; if(!q) return
-    q.elapsed+=dt
-    const def=isResearch(q.job)?researchDefs[q.job]:trainDefs[q.job]
-    if(q.elapsed+1e-8<def.time) return
-    side.queue.shift()
-    if(isResearch(q.job)){
-      (side as any)[q.job]=true
-      if(!side.red)this.msg=def.name+' selesai diteliti'
-    }else{
-      const job=q.job
-      const b=def.at==='fightpit'?side.buildings.find(x=>x.kind==='fightpit'&&x.progress===1):side.altar
-      const origin=b||side.altar
-      const p=local(origin,4,side.units.length%5-2)
-      const u=this.spawn(side,job,p)
-      const rally=origin.rally
-      if(rally){
-        let assigned=false
-        if(job==='worker'&&rally.resource&&rally.resource.stock>0&&!rally.resource.gone&&resourceOf(rally.resource,side.era))
-          assigned=this.gather(u,rally.resource)
-        if(!assigned)this.move(u,rally,rally.resource?gatherReach:0)
-      }else if(job==='worker'){
-        const type=side.workers.filter(w=>w.resource && w.resource.kind==='berry').length<side.workers.length/2?'food':'wood'
-        this.closest(u,type)
-      }else if(!['worker','scout'].includes(job)){
-        // rally to enemy altar direction
-        const foe=side.red?this.player:this.ai
-        this.move(u,local(foe.altar, -6, (side.fighters.length%6)-2))
+    for(const building of side.buildings){
+      if(building.hp<=0||building.progress<1||!building.queue?.length)continue
+      const q=building.queue[0]
+      q.elapsed+=dt
+      const def=isResearch(q.job)?researchDefs[q.job]:trainDefs[q.job]
+      if(q.elapsed+1e-8<def.time)continue
+      building.queue.shift()
+      if(isResearch(q.job)){
+        (side as any)[q.job]=true
+        if(!side.red)this.msg=def.name+' selesai diteliti'
+      }else{
+        const job=q.job
+        const p=local(building,4,side.units.length%5-2)
+        const u=this.spawn(side,job,p)
+        const rally=building.rally
+        if(rally){
+          let assigned=false
+          if(job==='worker'&&rally.resource&&rally.resource.stock>0&&!rally.resource.gone&&resourceOf(rally.resource,side.era))
+            assigned=this.gather(u,rally.resource)
+          if(!assigned)this.move(u,rally,rally.resource?gatherReach:0)
+        }else if(job==='worker'){
+          const type=side.workers.filter(w=>w.resource && w.resource.kind==='berry').length<side.workers.length/2?'food':'wood'
+          this.closest(u,type)
+        }else if(!['worker','scout'].includes(job)){
+          // rally to enemy altar direction
+          const foe=side.red?this.player:this.ai
+          this.move(u,local(foe.altar, -6, (side.fighters.length%6)-2))
+        }
       }
     }
   }
@@ -383,6 +453,7 @@ export class Game {
   }
   orderFrom(u:Unit,to:Point){
     if(u.red) return false
+    u.orders=undefined
     const foe=this.enemyAt(to,u.red)
     if(foe && this.canFight(u)){ return this.attack(u,foe) }
     if(!this.move(u,to)){ this.msg=deep(to.x,to.z)?'Air dalam - cari jalur toska':'Tujuan terhalang'; return false }
@@ -569,9 +640,19 @@ export class Game {
       const order=u.orders.shift()!
       if(order.type==='move'){
         if(this.move(u,order.to))return
-      }else{
+      }else if(order.type==='build'){
         const b=order.building
         if(u.kind==='worker'&&b&&b.hp>0&&b.progress<1&&this.resume(u,b))return
+      }else if(order.type==='gather'){
+        const f=order.resource
+        if(u.kind==='worker'&&f&&f.stock>0&&!f.gone&&this.gather(u,f))return
+      }else if(order.type==='attack'){
+        const t=order.target
+        const dead=('dead' in t&&(t as Unit).dead)||t.hp<=0
+        if(!dead&&this.attack(u,t))return
+      }else{
+        const b=order.building
+        if(u.kind==='worker'&&b&&b.hp>0&&b.progress>=1&&u.carry>0&&this.deliver(u,b))return
       }
     }
   }
@@ -603,6 +684,7 @@ export class Game {
       const dead = ('dead' in t && (t as Unit).dead) || t.hp<=0
       if(dead){
         u.target=undefined
+        if(u.orders?.length){ this.stop(u); this.nextOrder(u); return }
         if(u.attackMove){
           const dest=u.attackMove
           if(dist(u,dest)<=1.6)this.stop(u)
@@ -787,7 +869,7 @@ export class Game {
     if(side.era==='bronze' && !side.storage) side.enqueue('storage')
 
     // train
-    if(side.queue.length<2){
+    if(side.queued.length<2){
       if(side.available>0 && side.workers.length < 9 + side.huts*2) side.enqueue('worker')
       if(side.hasBuilding('fightpit') && side.available>0){
         if(side.mace && side.food>=80 && side.wood>=40) side.enqueue('maceman')
