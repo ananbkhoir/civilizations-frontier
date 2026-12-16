@@ -70,6 +70,7 @@ Target desain untuk era setelah Zaman Batu. Aturan ini berlaku untuk semua pemai
 - Pemain mengklik Temple tersebut. Panel Temple menampilkan dua riset peradaban: **Europe** dan **Asia**.
 - Masing-masing riset membutuhkan **500 Kayu (Building Materials)** dan waktu **90 detik**.
 - Selama riset berjalan, pemain tetap berada di Zaman Batu dan masih dapat melatih Worker di Altar, melatih pasukan di Fight Pit, serta mengumpulkan sumber daya.
+- Riset Europe/Asia dapat dibatalkan selama belum selesai. Pembatalan mengembalikan **100% Kayu (500)**. Setelah riset selesai, transisi tidak dapat dibatalkan.
 - Setelah riset selesai, evolusi terjadi otomatis:
   - Temple berubah wujud menjadi **Elder's House** (Europe atau Asia) di titik yang sama dan menjadi bangunan pusat baru.
   - Altar awal hancur otomatis.
@@ -78,7 +79,7 @@ Target desain untuk era setelah Zaman Batu. Aturan ini berlaku untuk semua pemai
 ### 2. Deposit Besi (Iron / Metal Deposit)
 
 - Satu gundukan deposit besi berisi **10.000 Metal**.
-- Panduan efisiensi: maksimal **15 Worker per Warehouse** untuk satu gundukan besi agar tidak saling menghalangi jalan.
+- Batas ideal **15 Worker per Warehouse** untuk satu gundukan besi bersifat lunak, bukan penguncian perintah. Batas ini muncul secara alami lewat mekanika tabrakan/antrean di sekitar deposit: 15 Worker menambang aktif, sedangkan kelebihannya tetap ditugaskan tetapi menunggu/mengantre sehingga efisiensi per Worker turun.
 - Setelah isinya habis, bekas lubang tambang kosong dapat langsung dipasangi bangunan **Mine** saat memasuki era Revolusi Industri. Mine menghasilkan **20 besi setiap 5 detik** secara otomatis tanpa Worker.
 - Deposit besi tidak pernah muncul tepat di sebelah Altar awal. Deposit berada di luar lingkaran markas awal, pada jarak menengah hingga tengah peta, dengan tiga zona:
   1. **Dekat area ekspansi pertama**: setiap pemain dijamin memiliki 1–2 gundukan aman dalam jarak berjalan kaki sekitar 10–20 detik dari Altar. Gundukan dapat tersembunyi di balik hutan, di kaki bukit/tebing, atau dekat sumber air tawar. Scout dianjurkan dikirim sejak Zaman Batu agar Temple dapat ditempatkan dekat gundukan besi pertama.
@@ -88,10 +89,25 @@ Target desain untuk era setelah Zaman Batu. Aturan ini berlaku untuk semua pemai
 ### 3. Ukuran dan penempatan Temple
 
 - Penempatan bangunan memakai sistem bebas berbasis radius/lingkaran; tidak ada ukuran grid resmi.
-- Temple adalah bangunan terbesar di Zaman Batu: sedikit lebih besar daripada Altar awal dan jauh lebih lebar dibanding Hut maupun Warehouse.
+- Temple adalah bangunan terbesar di Zaman Batu: lebih besar daripada Altar awal dan jauh lebih lebar dibanding Hut maupun Warehouse.
 - Tapak lingkaran Temple persis sama dengan Elder's House (Europe maupun Asia), sehingga transformasi terjadi di titik yang sama tanpa memerlukan lahan tambahan.
 - Temple membutuhkan lahan terbuka dan rata. Bangunan ini tidak dapat diselipkan di celah sempit antarhutan atau bebatuan; pemain biasanya menempatkannya di area lapang dekat deposit besi atau hutan kayu baru sebagai markas utama kedua.
-- Referensi skala untuk game web: jika diameter Hut adalah 1 satuan dan Worker sekitar 0,3 satuan, diameter Temple berada di kisaran 3–3,5 satuan.
+- Diameter Temple dan Elder's House ditetapkan pada **3,2 kali diameter Hut** (rentang 3–3,5×). Jika diameter Hut 32 piksel, diameter Temple/Elder's House sekitar 96–112 piksel (target sekitar 102 piksel). Keduanya harus memakai ukuran yang sama persis sehingga transformasi berlangsung di tempat.
+
+### 4. Panel Elder's House setelah transisi
+
+Setelah Temple menjadi Elder's House, panel bawah memiliki empat kelompok utama:
+
+- **Produksi Unit**: tombol melatih Worker (Europe/Asia).
+- **Riset Naik Zaman**: tombol naik ke Iron Age, dengan syarat bangunan Forge/Barracks serta biaya kayu dan besi.
+- **Riset Ekonomi & Peta**: tombol **Mapping** (membuka penglihatan penuh wilayah teritori) dan **Storage/Gathering Upgrade** (mempercepat panen atau menambah kapasitas angkut).
+- **Status & Titik Setor**: Elder's House otomatis berfungsi sebagai drop-off makanan, kayu, dan besi, serta memancarkan lingkaran batas wilayah (territory).
+
+### 5. Laju ekonomi kayu berdasarkan era
+
+- **Zaman Batu**: 0,8 Building Materials/detik per Worker.
+- **Zaman Perunggu**: otomatis naik menjadi 1,2 Building Materials/detik per Worker setelah evolusi.
+- Setelah riset gudang/peningkatan pengumpulan yang relevan: hingga **1,6 Building Materials/detik** per Worker.
 
 ## Penambangan Batu berdasarkan Era
 
