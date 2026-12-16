@@ -48,6 +48,47 @@ Riset Mace membutuhkan 100 kayu. Biaya riset terpisah dari biaya pelatihan setia
 
 Pengaturan akun hanya boleh menyimpan urutan preferensi riset atau pilihan otomatis. Keputusan baru berlaku saat era terkait tercapai di dalam pertandingan.
 
+## Transisi Zaman Batu ke Zaman Perunggu melalui Temple
+
+Target desain untuk era setelah Zaman Batu. Aturan ini berlaku untuk semua pemain, termasuk AI.
+
+### 1. Riset peradaban Europe atau Asia
+
+- Temple harus selesai dibangun di Zaman Batu.
+- Pemain mengklik Temple tersebut. Panel Temple menampilkan dua riset peradaban: **Europe** dan **Asia**.
+- Masing-masing riset membutuhkan **500 Kayu (Building Materials)** dan waktu **90 detik**.
+- Selama riset berjalan, pemain tetap berada di Zaman Batu dan masih dapat melatih Worker di Altar, melatih pasukan di Fight Pit, serta mengumpulkan sumber daya.
+- Setelah riset selesai, evolusi terjadi otomatis:
+  - Temple berubah wujud menjadi **Elder's House** (Europe atau Asia) di titik yang sama dan menjadi bangunan pusat baru.
+  - Altar awal hancur otomatis.
+  - Semua Worker Zaman Batu berubah menjadi Worker Zaman Perunggu. Worker Zaman Perunggu dapat mulai menambang Besi dan membangun ladang serta peternakan.
+
+### 2. Deposit Besi (Iron / Metal Deposit)
+
+- Satu gundukan deposit besi berisi **10.000 Metal**.
+- Panduan efisiensi: maksimal **15 Worker per Warehouse** untuk satu gundukan besi agar tidak saling menghalangi jalan.
+- Setelah isinya habis, bekas lubang tambang kosong dapat langsung dipasangi bangunan **Mine** saat memasuki era Revolusi Industri. Mine menghasilkan **20 besi setiap 5 detik** secara otomatis tanpa Worker.
+- Deposit besi tidak pernah muncul tepat di sebelah Altar awal. Deposit berada di luar lingkaran markas awal, pada jarak menengah hingga tengah peta, dengan tiga zona:
+  1. **Dekat area ekspansi pertama**: setiap pemain dijamin memiliki 1–2 gundukan aman dalam jarak berjalan kaki sekitar 10–20 detik dari Altar. Gundukan dapat tersembunyi di balik hutan, di kaki bukit/tebing, atau dekat sumber air tawar. Scout dianjurkan dikirim sejak Zaman Batu agar Temple dapat ditempatkan dekat gundukan besi pertama.
+  2. **Area netral/wilayah liar**: sering dijaga predator seperti Tiger, Bear, atau Boar. Predator harus disingkirkan sebelum Worker dapat membangun Warehouse dan menambang dengan aman.
+  3. **Tengah peta/pulau netral (contested zone)**: pada peta simetris 1v1 atau 2v2 terdapat gundukan besi tambahan di garis tengah peta atau di pulau kecil tengah danau/laut sebagai titik perebutan wilayah.
+
+### 3. Ukuran dan penempatan Temple
+
+- Penempatan bangunan memakai sistem bebas berbasis radius/lingkaran; tidak ada ukuran grid resmi.
+- Temple adalah bangunan terbesar di Zaman Batu: sedikit lebih besar daripada Altar awal dan jauh lebih lebar dibanding Hut maupun Warehouse.
+- Tapak lingkaran Temple persis sama dengan Elder's House (Europe maupun Asia), sehingga transformasi terjadi di titik yang sama tanpa memerlukan lahan tambahan.
+- Temple membutuhkan lahan terbuka dan rata. Bangunan ini tidak dapat diselipkan di celah sempit antarhutan atau bebatuan; pemain biasanya menempatkannya di area lapang dekat deposit besi atau hutan kayu baru sebagai markas utama kedua.
+- Referensi skala untuk game web: jika diameter Hut adalah 1 satuan dan Worker sekitar 0,3 satuan, diameter Temple berada di kisaran 3–3,5 satuan.
+
+## Penambangan Batu berdasarkan Era
+
+- **Zaman Batu**: Worker hanya dapat mengumpulkan pangan (beri, hewan buruan, ikan tepi pantai) dan Kayu (pohon). Worker Zaman Batu tidak dapat menambang batu, tembaga, maupun besi.
+- **Zaman Perunggu**: Worker Europe dan Asia mulai dapat menambang **Stone Deposit (bongkahan batu)**.
+- Hasil tambang batu adalah **Building Materials**, sumber daya yang sama dengan Kayu. Satu deposit batu berisi sekitar **10.000 Building Materials**.
+- Laju menambang batu sekitar **1,0–1,2 per detik**, lebih lambat daripada menebang pohon pada **1,2–1,6 per detik**. Karena itu pemain umumnya tetap mengutamakan pohon dan baru menambang batu saat hutan di sekitar markas sudah habis.
+- Pada Zaman Batu, Stonecutter tetap berfungsi untuk riset penguat senjata dan membuka Slinger, bukan sebagai tempat menyimpan hasil tambang batu.
+
 ## Satwa, perburuan, dan peternakan
 
 Target desain berdasarkan arahan pengguna. Pada Zaman Batu, laju pengumpulan daging per Worker adalah **1,45 kali** laju pemetikan beri. Pengali ini berlaku pada kecepatan pengumpulan, bukan jumlah pangan yang tersedia.
