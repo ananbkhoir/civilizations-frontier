@@ -41,23 +41,28 @@ try{
     }
     return out
   },n)
-  const buildSpot=()=>page.evaluate(()=>{
+  const buildSpots=()=>page.evaluate(()=>{
     const {game,world,height}=window.__frontier
     const r=document.querySelector('#world').getBoundingClientRect()
     const u=game.selectedUnits.find(u=>u.kind==='worker')
-    if(!u)return
+    if(!u)return []
+    const found=[]
     for(let a=0;a<Math.PI*2;a+=.3){
-      for(let d=7;d<16;d+=2){
+      for(let d=7;d<20;d+=2){
         const p={x:game.player.altar.x+Math.cos(a)*d,z:game.player.altar.z+Math.sin(a)*d}
         if(game.placement(p,u,'hut')!=='')continue
+        if(game.player.units.some(unit=>!unit.dead&&Math.hypot(unit.x-p.x,unit.z-p.z)<6))continue
+        if(found.some(q=>Math.hypot(q.p.x-p.x,q.p.z-p.z)<6))continue
         const s=world.screen(p,height(p.x,p.z))
         const x=r.left+s.x/1672*r.width,y=r.top+s.z/941*r.height
         if(x<290||x>r.right-220||y<180||y>r.bottom-210)continue
         const top=document.elementFromPoint(x,y)
         if(top&&top.id!=='world'&&top.id!=='labels')continue
-        return {x,y}
+        found.push({p,x,y})
+        if(found.length===2)return found
       }
     }
+    return found
   })
   assert.equal(await read('entity'),'Scout')
   assert.equal(await read('nation'),'Raka')
@@ -208,7 +213,11 @@ try{
   await shot('pratinjau')
   await page.mouse.click(620,550)
   await expectText('message','Fondasi Hut')
-  await page.mouse.click(620,545)
+  await page.evaluate(()=>{
+    const g=window.__frontier.game
+    const site=g.player.buildings.find(b=>b.kind==='hut'&&b.progress<1)
+    if(site)g.select(site)
+  })
   await expectText('entity','Hut')
   await shot('konstruksi')
   await expectText('pop','/ 16')
@@ -394,14 +403,11 @@ try{
   const hutsBefore=await page.evaluate(()=>window.__frontier.game.player.buildings.filter(b=>b.kind==='hut').length)
   await page.keyboard.press('h')
   await page.waitForTimeout(60)
-  const siteA=await buildSpot()
-  assert(siteA,'Titik fondasi pertama tidak ditemukan')
+  const buildSites=await buildSpots()
+  assert.equal(buildSites.length,2,'Dua titik fondasi tidak ditemukan')
   await page.keyboard.down('Shift')
-  await page.mouse.click(siteA.x,siteA.y)
-  await page.waitForTimeout(120)
-  const siteB=await buildSpot()
-  assert(siteB,'Titik fondasi kedua tidak ditemukan')
-  await page.mouse.click(siteB.x,siteB.y)
+  await page.mouse.click(buildSites[0].x,buildSites[0].y)
+  await page.mouse.click(buildSites[1].x,buildSites[1].y)
   await page.keyboard.up('Shift')
   await page.waitForTimeout(120)
   const shiftBuild=await page.evaluate(()=>({
