@@ -1,8 +1,16 @@
-# Civilizations Frontier — Tahap 3 (Zaman Batu lengkap)
+# Civilizations Frontier — Tahap 4 (Zaman Perunggu)
 
 Buka **index.html** di Edge atau Chrome dengan WebGL 2 aktif, lalu pilih **Main → Mulai pertandingan**. Semua aset dan mesin 3D tersedia lokal.
 
-Tahap 3 melanjutkan fondasi Tahap 2.5 menjadi loop Zaman Batu yang bisa dimainkan hingga Altar lawan hancur. Aturan desain ada di [ATURAN-GAME.md](ATURAN-GAME.md), cakupan dan kriteria di [TAHAP-3.md](TAHAP-3.md), serta atribusi pengerjaan di [JEJAK-PENGERJAAN.md](JEJAK-PENGERJAAN.md). Tahap 0–2.5 dikerjakan ChatGPT; Tahap 3 dikerjakan OpenCode (Big Pickle), non-ChatGPT.
+Tahap 4 melanjutkan Tahap 3 dengan transisi Zaman Perunggu melalui Temple, Elder's House, serta ekonomi batu dan besi. Aturan desain ada di [ATURAN-GAME.md](ATURAN-GAME.md), cakupan Tahap 4 di [TAHAP-4.md](TAHAP-4.md), histori Tahap 3 di [TAHAP-3.md](TAHAP-3.md), serta atribusi pengerjaan di [JEJAK-PENGERJAAN.md](JEJAK-PENGERJAAN.md).
+
+## Yang baru di Tahap 4
+
+- **Transisi Zaman Perunggu**: Temple selesai menampilkan riset **Europe** atau **Asia** (500 kayu, 90 detik). Riset bisa dibatalkan dengan pengembalian penuh 500 kayu.
+- **Evolusi otomatis**: Temple menjadi **Elder's House**, Altar hancur, Worker menjadi Zaman Perunggu, dan pusat pertahanan berpindah ke Elder's House. Diameter Temple/Elder's House 3,2× diameter Hut.
+- **Ekonomi batu dan besi**: batu baru bisa ditambang di Zaman Perunggu; deposit besi (10.000 Metal) tersebar simetris. Laju kayu naik dari 0,8/detik (Zaman Batu) menjadi 1,2/detik (Zaman Perunggu), hingga 1,6/detik setelah riset gudang.
+- **Panel Elder's House**: produksi Worker, tombol Iron Age, Mapping, Storage/Gathering Upgrade, serta drop-off dan pengaruh territory. Iron Age dan Mapping masih ditandai belum tersedia sesuai cakupan tahap ini.
+- **AI**: AI membangun Temple dan menjalankan transisi Zaman Perunggu dengan aturan serta biaya yang sama.
 
 ## Yang baru di Tahap 3
 
@@ -18,7 +26,7 @@ Tahap 3 melanjutkan fondasi Tahap 2.5 menjadi loop Zaman Batu yang bisa dimainka
 | --- | --- |
 | WASD, tombol arah, seret mouse kanan/tengah | Geser kamera |
 | Gulir mouse atau tombol + dan - | Zoom |
-| Spasi atau tombol rumah | Kembali ke Altar |
+| Spasi atau tombol rumah | Kembali ke Altar/Elder's House |
 | Klik kiri unit/bangunan | Pilih dan tampilkan panel aksi |
 | Klik kiri area kosong | Batalkan pilihan |
 | Klik dua kali unit/bangunan | Pilih semua unit/bangunan sejenis yang tampil di layar |
@@ -31,18 +39,18 @@ Tahap 3 melanjutkan fondasi Tahap 2.5 menjadi loop Zaman Batu yang bisa dimainka
 | Shift + klik saat menempatkan bangunan | Antre beberapa bangunan untuk dibangun berurutan |
 | Q lalu klik kiri | Serang-gerak unit terpilih; Esc atau klik kanan membatalkan |
 | Klik kanan tanah / unit / bangunan | Perintah pindah atau serang |
-| F / E / R | Pilih Altar / Worker / Scout (tekan berulang untuk berpindah) |
+| F / E / R | Pilih pusat (Altar/Elder's House) / Worker / Scout (tekan berulang untuk berpindah) |
 | H dengan Worker | Tempatkan Hut; tombol lain di panel untuk bangunan Tahap 3 |
 | 1, 2, 3 | Pilih aksi berdasarkan urutan di panel kanan bawah |
 | Esc | Batalkan penempatan atau jeda |
 
-Panel aksi mengikuti objek terpilih: Altar (Worker/Scout/Fur Shoes), Worker (semua bangunan; kumpul lewat klik kanan), Warehouse/Fight Pit/Stonecutter (produksi & riset), unit militer (gerak/serang via klik kanan). Beberapa Worker terpilih yang ditugaskan ke fondasi yang sama membangun lebih cepat. Rally point Altar/Fight Pit membuat unit baru langsung menuju titik itu; Worker baru akan langsung mengambil sumber daya bila rally diarahkan ke resource.
+Panel aksi mengikuti objek terpilih: Altar (Worker/Scout/Fur Shoes), Temple (riset Europe/Asia), Elder's House (Worker, Storage/Gathering Upgrade, tombol Iron Age/Mapping), Worker (semua bangunan; kumpul lewat klik kanan), Warehouse/Fight Pit/Stonecutter (produksi & riset), unit militer (gerak/serang via klik kanan). Beberapa Worker terpilih yang ditugaskan ke fondasi yang sama membangun lebih cepat. Rally point Altar/Fight Pit membuat unit baru langsung menuju titik itu.
 
-Sumber daya alam bersifat terbatas. Semak beri dan bongkahan batu langsung lenyap saat stok habis. Pohon roboh saat stoknya habis, lalu menghilang beberapa detik kemudian sehingga lahan bisa dibangun. Di Zaman Batu batu belum bisa ditambang; baru tersedia di zaman berikutnya.
+Sumber daya alam bersifat terbatas. Semak beri dan bongkahan batu langsung lenyap saat stok habis. Pohon roboh saat stoknya habis, lalu menghilang beberapa detik kemudian sehingga lahan bisa dibangun. Di Zaman Batu batu dan besi belum bisa ditambang; keduanya terbuka setelah masuk Zaman Perunggu.
 
 ## Nilai keseimbangan ringkas
 
-Pemain dan AI mulai dengan 1 Altar, 1 Bulwark, 10 Worker, 1 Scout, 0 riset, 140 pangan, 80 kayu. Dua Worker awal dipesan (70 pangan), jadi tampilan awal 70 pangan/80 kayu. Populasi 11 aktif + 2 pesanan dari kapasitas 13; Hut +3 kapasitas. Worker menghasilkan 1 pangan atau 0,8 kayu per detik saat benar-benar memanen; Berry Comb/Firewood Ropes +18%. Tidak ada bonus negara.
+Pemain dan AI mulai dengan 1 Altar, 1 Bulwark, 10 Worker, 1 Scout, 0 riset, 140 pangan, 80 kayu, 0 besi. Dua Worker awal dipesan (70 pangan), jadi tampilan awal 70 pangan/80 kayu. Populasi 11 aktif + 2 pesanan dari kapasitas 13; Hut +3 kapasitas. Worker menghasilkan 1 pangan dan 0,8 kayu per detik di Zaman Batu, naik menjadi 1,2 kayu per detik di Zaman Perunggu (hingga 1,6 setelah riset gudang). Tidak ada bonus negara.
 
 | Aksi | Pangan | Kayu | Waktu |
 | --- | ---: | ---: | ---: |
@@ -55,6 +63,7 @@ Pemain dan AI mulai dengan 1 Altar, 1 Bulwark, 10 Worker, 1 Scout, 0 riset, 140 
 | Temple | 0 | 500 | 35 dtk |
 | Warrior / Slinger / Maceman | 45 / 50 / 50 | 0 / 0 / 30 | 16 / 18 / 20 dtk |
 | Mace | 0 | 100 | 25 dtk |
+| Storage / Gathering Upgrade | 0 | 80 + 40 besi | 25 dtk |
 
 Riset lain (Warehouse/Stonecutter/Fight Pit) mengikuti biaya di `src/game.ts` (`researchDefs`). AI memakai tabel yang sama.
 
@@ -65,7 +74,7 @@ Node.js 22.13+ dan npm. Dari akar proyek:
 - `npm ci` — pasang dependensi.
 - `npm run build` — cek TypeScript + bundle Vite.
 - `npm run dev` — kompilasi ulang saat kode berubah.
-- `npm test` — 15 tes simulasi (fondasi Tahap 2.5 + penerimaan Tahap 3).
+- `npm test` — 29 tes simulasi (fondasi Tahap 2.5 + penerimaan Tahap 3 dan 4).
 - `npm run test:browser` — uji Edge (Playwright) dengan tangkapan layar di `test-results/`.
 
 Kode: simulasi `src/game.ts`, medan/navigasi `src/land.ts` & `src/terrain.ts`, model low-poly prosedural `src/models.ts`, render/picking `src/world.ts`, input/HUD `src/main.ts`, lobi `game.js`. Peta tetap dengan tiga penyeberangan dangkal. Lisensi Three.js ada di `dist/.vite/license.md`.

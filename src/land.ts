@@ -1,4 +1,5 @@
 export type Point = { x: number; z: number }
+export type Era = 'stone' | 'bronze'
 export const N = 112
 export const blue = {x:34,z:61}, red = {x:79,z:43}
 export const fords = [23,56,89]
@@ -41,13 +42,13 @@ export function roadDist(x:number,z:number) {
   return Math.sqrt(min)
 }
 export type Feature = Point & {
-  kind:'oak'|'pine'|'stone'|'cherry'|'berry',
+  kind:'oak'|'pine'|'stone'|'cherry'|'berry'|'iron',
   size:number,stock:number,max:number,
   felled?:boolean,gone?:boolean,depletedAt?:number
 }
 export const features:Feature[]=[]
 const rand=random(168)
-const stockOf=(kind:Feature['kind'])=>kind==='berry'?250:kind==='stone'?10000:120
+const stockOf=(kind:Feature['kind'])=>kind==='berry'?250:kind==='stone'||kind==='iron'?10000:120
 function add(kind:Feature['kind'],x:number,z:number,size:number) {
   const stock=stockOf(kind)
   const feature={kind,x,z,size,stock,max:stock}
@@ -57,8 +58,11 @@ function add(kind:Feature['kind'],x:number,z:number,size:number) {
 export function resetFeatures(){
   for(const f of features){ f.stock=f.max; f.felled=undefined; f.gone=false; f.depletedAt=undefined }
 }
-// Stone cannot be harvested in the Stone Age. A future age system can enable it later.
-export const resourceOf=(p:Feature):'food'|'wood'|undefined=>p.kind==='berry'?'food':p.kind==='stone'?undefined:'wood'
+// Stone and iron are locked until Bronze Age workers evolve.
+export const resourceOf=(p:Feature,era:Era='stone'):'food'|'wood'|'iron'|undefined=>
+  p.kind==='berry'?'food':
+  p.kind==='stone'?(era==='bronze'?'wood':undefined):
+  p.kind==='iron'?(era==='bronze'?'iron':undefined):'wood'
 export function local(base:Point,x:number,z:number){
   const sign=base.x===red.x?-1:1
   return {x:base.x+x*sign,z:base.z+z*sign}
@@ -80,10 +84,20 @@ export const camps=[blue,red].map(base=>{
   place('pine',-3,-12,1.1)
   return {wood,food}
 })
+// Deterministic, mirrored iron deposits: two near each base and one contested pair by the river.
+for(const base of [blue,red]){
+  for(const [x,z,size] of [[-18,-10,1.08],[12,16,1.12],[18,2,1.04]] as const){
+    const p=local(base,x,z)
+    add('iron',p.x,p.z,size)
+  }
+}
+// Keep a cleared, symmetric plot for the large Temple near each starting base.
+export const templePlots=[blue,red].map(base=>local(base,11,7))
 for(let i=0;i<3700;i++) {
   const x=rand()*N,z=rand()*N
   const D=Math.min(dist({x,z},blue),dist({x,z},red))
   if(D<13 || bank(x,z)<4.4 || roadDist(x,z)<2.25)continue
+  if(templePlots.some(p=>dist(p,{x,z})<8))continue
   const forest=Math.sin(.3*x)+Math.cos(z*.44)+Math.sin(x*.5+z*.23)
   if(forest<.32 && rand()>.11) continue
   const size=.62+rand()*.66
@@ -96,7 +110,7 @@ for(let i=0;i<3700;i++) {
 // Navigation cells are one world unit wide, centred on whole coordinates.
 export const index = (x:number,z:number)=>Math.round(z)*N+Math.round(x)
 export const point = (i:number)=>({x:i%N,z:Math.floor(i/N)})
-export const obstacleRadius = (p:Feature) => p.kind==='berry'?.76:p.size*(p.kind==='stone'?1.12:.72)
+export const obstacleRadius = (p:Feature) => p.kind==='berry'?.76:p.size*(p.kind==='stone'||p.kind==='iron'?1.12:.72)
 export function block(grid:Uint8Array,p:Point,r:number) {
   for(let z=Math.max(0,Math.floor(p.z-r));z<=Math.min(N-1,p.z+r);z++)
     for(let x=Math.max(0,Math.floor(p.x-r));x<=Math.min(N-1,p.x+r);x++)

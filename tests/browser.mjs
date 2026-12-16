@@ -456,6 +456,56 @@ try{
   await expectText('entity','Fight Pit')
   assert.equal(await page.locator('[data-action="leatherShoes"]').count(),1)
   assert.equal(await page.locator('[data-action="leatherSling"]').count(),1)
+  // Tahap 4: Temple -> Elder's House, riset transisi, pembatalan, dan panel Elder's House.
+  await page.reload()
+  await page.locator('nav button').first().click()
+  await page.getByText('Mulai pertandingan').click()
+  await expectText('entity','Scout')
+  await page.evaluate(()=>{
+    const {game,world,templePlots}=window.__frontier
+    const s=game.player
+    s.wood=2000; s.food=2000
+    game.build(s.workers[0],templePlots[0],'temple')
+    const temple=s.buildings.find(b=>b.kind==='temple')
+    temple.progress=1
+    game.select(temple)
+    world.center(temple)
+  })
+  await expectText('entity','Temple')
+  assert.equal(await page.locator('[data-action="europe"]').count(),1)
+  assert.equal(await page.locator('[data-action="asia"]').count(),1)
+  const woodBefore=await page.evaluate(()=>window.__frontier.game.player.wood)
+  await page.locator('[data-action="europe"]').click()
+  await page.locator('[data-action="cancelEra"]').waitFor()
+  assert.equal(await page.evaluate(()=>window.__frontier.game.player.wood),woodBefore-500)
+  await page.locator('[data-action="cancelEra"]').click()
+  await page.waitForTimeout(80)
+  assert(await page.evaluate(()=>!window.__frontier.game.player.transition))
+  assert.equal(await page.evaluate(()=>window.__frontier.game.player.wood),woodBefore)
+  await page.locator('[data-action="europe"]').click()
+  await page.locator('#age').filter({hasText:'Europe'}).waitFor()
+  await shot('riset-perunggu')
+  await page.evaluate(()=>{window.__frontier.game.player.transition.elapsed=89.9})
+  await page.waitForFunction(()=>window.__frontier.game.player.era==='bronze',undefined,{timeout:8000})
+  const eraState=await page.evaluate(()=>{
+    const g=window.__frontier.game,s=g.player
+    return {era:s.era,culture:s.culture,center:s.altar.kind,altars:s.buildings.filter(b=>b.kind==='altar').length,entity:g.selected?.kind}
+  })
+  assert.equal(eraState.era,'bronze')
+  assert.equal(eraState.culture,'europe')
+  assert.equal(eraState.center,'eldersHouse')
+  assert.equal(eraState.altars,0)
+  assert.equal(eraState.entity,'eldersHouse')
+  await expectText('entity',"Elder's House")
+  await expectText('age','Zaman Perunggu')
+  assert.equal(await page.locator('[data-action="worker"]').count(),1)
+  assert.equal(await page.locator('[data-action="storage"]').count(),1)
+  assert.equal(await page.locator('[data-action="ironAge"]').count(),1)
+  assert.equal(await page.locator('[data-action="mapping"]').count(),1)
+  assert(await page.locator('[data-action="ironAge"]').isDisabled())
+  assert(await page.locator('[data-action="mapping"]').isDisabled())
+  assert.equal(await page.locator('#iron').innerText(),'0')
+  await shot('era-perunggu')
   assert.equal(errors.length,0)
   console.log('OK')
 } catch(error) {

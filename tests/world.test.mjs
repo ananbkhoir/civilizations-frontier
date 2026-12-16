@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Game,jobs,V,treeLinger} from '../src/game.ts'
-import {blue,red,fords,shallows,deep,river,route,dist,terrain,index,features,camps,local,resourceOf} from '../src/land.ts'
+import {Game,jobs,V,treeLinger,radius,templeRadius} from '../src/game.ts'
+import {blue,red,fords,shallows,deep,river,route,dist,terrain,index,features,camps,local,resourceOf,templePlots} from '../src/land.ts'
 
 function step(g,seconds){
   for(let i=0;i<Math.round(seconds*30);i++)g.tick(1/30)
@@ -43,24 +43,24 @@ test('00:00 sama untuk pemain dan AI di semua kesulitan',()=>{
 
 test('produksi berasal dari aktivitas di lokasi, pemindahan tugas menghentikan penghasilan lama',()=>{
   const g=new Game(),s=g.player
-  assert.deepEqual(s.production,{food:0,wood:0})
+  assert.deepEqual(s.production,{food:0,wood:0,iron:0})
   step(g,3)
-  assert.deepEqual(s.production,{food:5,wood:4})
+  assert.deepEqual(s.production,{food:5,wood:4,iron:0})
   const u=s.workers[5]
   assert(u.working&&u.walk>0)
   g.select(u)
   assert(g.order({x:35,z:66}))
-  assert.deepEqual(s.production,{food:4,wood:4})
+  assert.deepEqual(s.production,{food:4,wood:4,iron:0})
   // Tahap 3: produksi kini lewat carry -> setor, jadi stok tidak langsung bertambah tiap detik.
   const start=[s.food,s.wood]
   step(g,1)
-  assert.deepEqual(s.production,{food:4,wood:4})
+  assert.deepEqual(s.production,{food:4,wood:4,iron:0})
   assert(s.food-start[0]<=4)
   assert(s.wood-start[1]<=4)
   assert(g.gather(u,camps[0].wood[0]))
   step(g,8)
   assert(u.working||u.carry>0)
-  assert.deepEqual(s.production,{food:4,wood:4.8})
+  assert.deepEqual(s.production,{food:4,wood:4.8,iron:0})
   assert(!g.gather(s.scout,camps[0].food[1]))
 })
 
@@ -510,4 +510,117 @@ test('T3: semua riset Zaman Batu memberi efek setelah selesai',()=>{
   const armored=warrior.hp
   g.damageUnit(warrior,10)
   assert(Math.abs(armored-warrior.hp-8.5)<1e-9)
+})
+
+test('T4: Temple menjadi Elder\'s House, riset bisa dibatalkan, produksi tetap berjalan',()=>{
+  const g=new Game(),s=g.player,u=s.workers[0]
+  s.wood=2000; s.food=2000
+  const plot=templePlots[0],oldAltar=s.altar
+  assert.equal(g.placement(plot,u,'temple'),'')
+  assert(g.build(u,plot,'temple'))
+  const temple=s.buildings.find(b=>b.kind==='temple')
+  assert(temple)
+  temple.progress=1
+  assert.equal(radius.temple,templeRadius)
+  assert.equal(radius.eldersHouse,radius.temple)
+  assert(Math.abs(templeRadius-1.88*3.2)<1e-9)
+  g.select(oldAltar)
+  assert(s.startEra('europe',temple))
+  assert.equal(s.wood,1000)
+  assert(s.transition)
+  assert(s.cancelEra())
+  assert.equal(s.wood,1500)
+  assert(!s.transition)
+  s.queue=[{job:'worker',elapsed:12}]
+  const units=s.units.length
+  assert(s.startEra('europe',temple))
+  g.tick(1/30)
+  assert(s.units.length>units)
+  assert(s.transition)
+  for(let i=0;i<92*30;i++)g.tick(1/30)
+  assert.equal(s.era,'bronze')
+  assert.equal(s.culture,'europe')
+  assert.equal(temple.kind,'eldersHouse')
+  assert.equal(temple.culture,'europe')
+  assert.equal(s.altar,temple)
+  assert.equal(oldAltar.hp,0)
+  assert(!s.buildings.includes(oldAltar))
+  assert.equal(g.selected,temple)
+  assert.equal(s.cancelEra(),false)
+  temple.hp=0
+  g.tick(1/30)
+  assert(g.result.includes("Elder's House"))
+})
+
+test('T4: laju kayu per era, batu terbuka di Perunggu, dan deposit besi 10.000',()=>{
+  const g=new Game(),s=g.player
+  assert.equal(s.gatherRate('wood'),.8)
+  s.era='bronze'
+  assert.equal(s.gatherRate('wood'),1.2)
+  s.firewood=true
+  assert.equal(s.gatherRate('wood'),1.6)
+  s.firewood=false; s.storage=true
+  assert.equal(s.gatherRate('wood'),1.6)
+  const stone=features.find(f=>f.kind==='stone')
+  const iron=features.find(f=>f.kind==='iron')
+  assert(iron)
+  assert.equal(iron.max,10000)
+  assert.equal(features.filter(f=>f.kind==='iron').length,6)
+  assert.equal(resourceOf(stone,'stone'),undefined)
+  assert.equal(resourceOf(stone,'bronze'),'wood')
+  assert.equal(resourceOf(iron,'stone'),undefined)
+  assert.equal(resourceOf(iron,'bronze'),'iron')
+  assert.equal(s.gatherNodeRate(stone),1.2)
+  s.storage=false
+  assert.equal(s.gatherNodeRate(stone),1)
+  assert.equal(s.gatherNodeRate(iron),.7)
+})
+
+test('T4: Worker Zaman Perunggu dapat menambang besi dan menyetornya',()=>{
+  const g=new Game(),s=g.player
+  s.era='bronze'
+  const iron=features.filter(f=>f.kind==='iron').sort((a,b)=>dist(a,s.altar)-dist(b,s.altar))[0]
+  let ok=false
+  for(const w of s.workers.slice(0,5)){
+    g.stop(w)
+    if(g.gather(w,iron)){ok=true;break}
+  }
+  assert(ok,'Worker tidak bisa menambang besi')
+  for(let i=0;i<3000&&s.iron<=0;i++)g.tick(1/30)
+  assert(s.iron>0)
+  assert(iron.stock<iron.max)
+})
+
+test('T4: AI menjalankan transisi Zaman Perunggu dengan aturan yang sama',()=>{
+  const g=new Game(1),s=g.ai
+  s.wood=2000; s.food=2000
+  const plot=templePlots[1]
+  assert(g.build(s.workers[0],plot,'temple'))
+  const temple=s.buildings.find(b=>b.kind==='temple')
+  temple.progress=1
+  g.nextDecision=0
+  g.tick(1/30)
+  assert(s.transition)
+  assert.equal(s.era,'stone')
+  assert(s.transition.culture==='europe'||s.transition.culture==='asia')
+  s.transition.elapsed=89.99
+  for(let i=0;i<3;i++)g.tick(1/30)
+  assert.equal(s.era,'bronze')
+  assert.equal(s.altar.kind,'eldersHouse')
+  assert.equal(s.altar,temple)
+})
+
+test('T4: Storage/Gathering Upgrade di Elder\'s House memakai besi dan menaikkan laju kayu',()=>{
+  const g=new Game(),s=g.player
+  s.queue=[]
+  s.era='bronze'
+  const elder={kind:'eldersHouse',x:s.altar.x,z:s.altar.z,hp:700,max:700,red:false,progress:1}
+  s.buildings.push(elder)
+  s.iron=40; s.wood=200
+  assert(s.enqueue('storage'))
+  assert.equal(s.iron,0)
+  assert.equal(s.wood,120)
+  for(let i=0;i<26*30&&!s.storage;i++)g.tick(1/30)
+  assert.equal(s.storage,true)
+  assert.equal(s.gatherRate('wood'),1.6)
 })

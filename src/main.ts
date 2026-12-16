@@ -2,7 +2,7 @@ import {Vector2} from 'three'
 import {Game,jobs,isUnit,isFeature,titles} from './game.ts'
 import type {Job,Unit} from './game.ts'
 import type {Selectable} from './game.ts'
-import {blue,N,river,resourceOf,deep,dist,floorY,height,features} from './land.ts'
+import {blue,N,river,resourceOf,deep,dist,floorY,height,features,templePlots} from './land.ts'
 import {World} from './world.ts'
 
 type Profile={name:string,speed:number,games:number,wins:number}
@@ -30,7 +30,8 @@ const descriptions:Record<string,string>={
   worker:'Latih Worker untuk pertumbuhan desa',
   scout:'Latih Scout untuk menjelajah',
   shoes:'Tambahkan 20% kecepatan jalan semua Worker',
-  hut:'Bangun Hut untuk menambah 3 tempat'
+  hut:'Bangun Hut untuk menambah 3 tempat',
+  storage:'Kayu Zaman Perunggu hingga 1,6/dtk'
 }
 const buildingTask:Record<string,string>={
   hut:'Kapasitas +3',
@@ -42,6 +43,9 @@ const buildingTask:Record<string,string>={
 function action(id:string,label:string,icon:string,sub:string,reason='',help=''){
   const image=icon.startsWith('--')?'style="background-image:var('+icon+')"':''
   return `<button data-action="${id}" class="${((id===g.placing)||(id==='move'&&pickingMove)?'active':'')}" title="${reason||help||label}" aria-disabled="${!!reason}"><span class="glyph" ${image}>${image?'':icon}</span>${label}<small>${reason||sub}</small></button>`
+}
+function lockedAction(id:string,label:string,icon:string,reason:string,help=''){
+  return `<button data-action="${id}" disabled title="${help||reason||label}" aria-disabled="true"><span class="glyph">${icon}</span>${label}<small>${reason}</small></button>`
 }
 function actions(){
   const item=g.selected,s=g.player
@@ -64,8 +68,8 @@ function actions(){
   const move=action('move','Bergerak','→',pickingMove?'Klik tujuan':'Pilih lokasi')
   const bJob=(id:string,label:string,icon:string,help='')=>{
     const reason=s.reason(id as any); const j=(jobs as any)[id];
-    const price=(j.food?j.food+' pangan':'')+((j.food&&j.wood)?' + ':'')+(j.wood?j.wood+' kayu':'')
-    return action(id,label,icon,(price||'-')+' · '+j.time+' dtk',reason,help||descriptions[id]||label)
+    const price=[j.food?j.food+' pangan':'',j.wood?j.wood+' kayu':'',j.iron?j.iron+' besi':''].filter(Boolean).join(' + ')||'-'
+    return action(id,label,icon,price+' · '+j.time+' dtk',reason,help||descriptions[id]||label)
   }
   const bBuild=(id:string,label:string,icon:string)=>{
     const j=(jobs as any)[id]; const reason=s.reasonBuild(id as any)
@@ -84,6 +88,22 @@ function actions(){
       bBuild('temple','Temple','🏛')
   }else if(isUnit(item) && item.kind==='scout'){
     html=move+action('explore','Jelajahi','◎','Buka area gelap')+action('stop','Berhenti','■','Tetap di sini')
+  }else if(!isUnit(item) && item.kind==='temple' && item.progress>=1){
+    if(s.transition){
+      const culture=s.transition.culture==='europe'?'Europe':'Asia'
+      const left=Math.max(0,Math.ceil(90-s.transition.elapsed))
+      html=action('cancelEra','Batalkan '+culture,'↩','Sisa '+left+' dtk · 500 kayu kembali')
+    }else if(s.era==='stone'){
+      const reason=s.wood<500?'Kurang kayu':''
+      html=action('europe','Europe','🌍','500 kayu · 90 dtk',reason,'Riset peradaban Europe')
+      html+=action('asia','Asia','🌏','500 kayu · 90 dtk',reason,'Riset peradaban Asia')
+    }else html=action('focus','Lihat lokasi','⌖','Pusatkan kamera')
+  }else if(!isUnit(item) && item.kind==='eldersHouse'){
+    const culture=s.culture==='asia'?'Asia':'Europe'
+    html+=bJob('worker','Worker '+culture,'--worker')
+    html+=lockedAction('ironAge','Iron Age','⚒','Perlu Barracks/Forge')
+    html+=lockedAction('mapping','Mapping','🗺','Belum tersedia')
+    html+=bJob('storage','Storage Upgrade','📦')
   }else if(!isUnit(item) && item.kind==='fightpit' && item.progress>=1){
     html+=bJob('warrior','Warrior','⚔')
     html+=bJob('slinger','Slinger','◌')
@@ -121,7 +141,8 @@ function orders(){
     }).join('')||'<small>Antrean kosong</small>'
     previousOrders=signature
   }
-  write('#next',head?'Altar · '+job.name+' · '+Math.ceil(job.time-head.elapsed)+' dtk':'Altar · siap')
+  const house=g.selected?.kind==='eldersHouse'?"Elder's House":'Altar'
+  write('#next',head?house+' · '+job.name+' · '+Math.ceil(job.time-head.elapsed)+' dtk':house+' · siap')
   ;($('#progress') as HTMLProgressElement).value=head?head.elapsed/job.time:0
 }
 function update(){
@@ -130,14 +151,18 @@ function update(){
   const total=units.length+buildings.length
   const multiple=total>1
   $('footer').hidden=!item
-  $('#orders').hidden=!(item&&item.kind==='altar')
+  $('#orders').hidden=!(item&&(item.kind==='altar'||item.kind==='eldersHouse'))
   if(side.units.some(u=>u.kind==='scout'&&u.x>river(u.z)+3.5))explored=true
   write('#nation',profile.name)
-  write('#age','Zaman Batu')
+  const era=side.era==='bronze'?'Zaman Perunggu':'Zaman Batu'
+  write('#age',side.transition?era+' · '+(side.transition.culture==='europe'?'Europe':'Asia')+' '+Math.min(100,Math.floor(side.transition.elapsed/90*100))+'%':era)
+  write('#focusAltarLabel',side.altar.kind==='eldersHouse'?"Elder's House":'Altar')
   write('#food',Math.floor(side.food))
   write('#wood',Math.floor(side.wood))
+  write('#iron',Math.floor(side.iron))
   write('#foodRate','+'+rate.food.toFixed(1)+'/dtk')
   write('#woodRate','+'+rate.wood.toFixed(1)+'/dtk')
+  write('#ironRate','+'+rate.iron.toFixed(1)+'/dtk')
   write('#pop',side.active+' / '+side.limit)
   write('#reserved',side.reserved+' dipesan · '+side.available+' bebas')
   write('time',[Math.floor(g.t/60),Math.floor(g.t%60)].map(x=>String(x).padStart(2,'0')).join(':'))
@@ -148,13 +173,13 @@ function update(){
     ?(units.length&&buildings.length?units.length+' Unit · '+buildings.length+' Bangunan Dipilih':units.length?units.length+' Unit Dipilih':buildings.length+' Bangunan Dipilih')
     :(titles[item.kind]||item.kind))
   const feature=item&&isFeature(item)?item:undefined
-  $('#health').hidden=!item||feature?.kind==='stone'
+  $('#health').hidden=!item||(!!feature&&!resourceOf(feature,side.era))
   if(!item){
     $('#portrait').style.backgroundImage='none'
     $('#portrait').textContent=''
   }else if(feature){
     $('#portrait').style.backgroundImage='none'
-    $('#portrait').textContent=feature.kind==='berry'?'🫐':feature.kind==='stone'?'🪨':'🌳'
+    $('#portrait').textContent=feature.kind==='berry'?'🫐':feature.kind==='stone'?'🪨':feature.kind==='iron'?'⛏':'🌳'
   }else{
     $('#portrait').textContent=''
     $('#portrait').style.backgroundImage='var(--'+item.kind+')'
@@ -180,22 +205,26 @@ function update(){
     task=Object.entries(groups).map(([kind,n])=>n+' '+(titles[kind]||kind)).join(' · ')
     detail=''
   }else if(isUnit(item)){
-    const resource=item.resource&&resourceOf(item.resource)
-    task=item.site?('Membangun '+titles[item.site.kind]):resource==='food'?'Memetik beri':resource==='wood'?'Mengumpulkan kayu':item.path.length?'Bergerak':'Siap'
+    const resource=item.resource&&resourceOf(item.resource,side.era)
+    const resourceKind=item.resource?.kind
+    task=item.site?('Membangun '+titles[item.site.kind]):resource==='food'?'Memetik beri':resource==='wood'?(resourceKind==='stone'?'Menambang batu':'Mengumpulkan kayu'):resource==='iron'?'Menambang besi':item.path.length?'Bergerak':'Siap'
     if(item.path.length&&item.site)task='Menuju '+titles[item.site.kind]
-    if(item.path.length&&resource)task=resource==='food'?'Menuju semak beri':'Menuju pohon'
-    const carry = item.kind==='worker' ? ('Muatan: '+Math.floor(item.carry)+'/'+side.carryCap(item)+(item.carryType?(' '+(item.carryType==='food'?'pangan':'kayu')):'')) : ''
+    if(item.path.length&&resource)task=resource==='food'?'Menuju semak beri':resource==='wood'?(resourceKind==='stone'?'Menuju batu':'Menuju pohon'):'Menuju besi'
+    const carry = item.kind==='worker' ? ('Muatan: '+Math.floor(item.carry)+'/'+side.carryCap(item)+(item.carryType?(' '+(item.carryType==='food'?'pangan':item.carryType==='iron'?'besi':'kayu')):'')) : ''
     detail=carry||(item.site?Math.floor(item.site.progress*100)+'% selesai':'')
   }else if(item.kind==='altar'){
     task=side.workers.length+' Worker · '+(side.active-side.workers.length)+' Scout'
     detail=side.shoes?'Fur Shoes aktif':''
+  }else if(item.kind==='eldersHouse'){
+    task=side.culture==='asia'?'Asia':'Europe'
+    detail=''
   }else if(isFeature(item)){
-    const type=resourceOf(item)
+    const type=resourceOf(item,side.era)
     if(!type){
       task='Tidak bisa ditambang'
       detail=''
     }else{
-      task=type==='food'?'Pangan':'Kayu'
+      task=item.kind==='berry'?'Pangan':item.kind==='stone'?'Batu':item.kind==='iron'?'Besi':'Kayu'
       detail=item.stock>0?'Sisa '+Math.floor(item.stock)+' / '+item.max:'Habis'
     }
   }else if(item.kind==='bulwark'){
@@ -260,7 +289,7 @@ function start(save:Profile,difficulty:number,store:()=>void){
   }
 }
 Object.assign(window,{start})
-Object.assign(window,{__frontier:{get game(){return g},get world(){return world},height,features}})
+Object.assign(window,{__frontier:{get game(){return g},get world(){return world},height,features,templePlots}})
 function leave(){
   home.hidden=false
   overlay.hidden=battle.hidden=true
@@ -333,9 +362,22 @@ function command(id:string){
   attackMove=false
   if(!u){update();return}
   if(id==='focus')world.center(u)
+  if(id==='europe'||id==='asia'){
+    if(isUnit(u)||u.kind!=='temple'||u.progress<1){g.msg='Pilih Temple';update();return}
+    if(s.era!=='stone'){g.msg='Sudah Zaman Perunggu';update();return}
+    if(s.transition){g.msg='Riset sedang berjalan';update();return}
+    if(s.wood<500){g.msg='Kurang kayu';update();return}
+    s.startEra(id,u)
+    g.msg='Riset '+(id==='europe'?'Europe':'Asia')+' dimulai'
+    update();return
+  }
+  if(id==='cancelEra'){
+    if(s.cancelEra())g.msg='Riset dibatalkan · 500 kayu kembali'
+    update();return
+  }
   const buildIds=['hut','warehouse','fightpit','stonecutter','temple']
-  const allJobs=['worker','scout','warrior','slinger','maceman','shoes','berry','firewood','mace','leatherShoes','leatherSling','boneArmor','strength','wickerSling']
-  if((u.kind==='altar'||u.kind==='fightpit'||u.kind==='warehouse'||u.kind==='stonecutter') && allJobs.includes(id)){
+  const allJobs=['worker','scout','warrior','slinger','maceman','shoes','berry','firewood','mace','leatherShoes','leatherSling','boneArmor','strength','wickerSling','storage']
+  if((u.kind==='altar'||u.kind==='fightpit'||u.kind==='warehouse'||u.kind==='stonecutter'||u.kind==='eldersHouse') && allJobs.includes(id)){
     const job=id as Job
     if(!s.enqueue(job)) g.msg = s.reason(job)==='Perlu Hut' ? 'Kapasitas penuh — pilih Worker lalu bangun Hut' : s.reason(job)
   }else if(buildIds.includes(id) && u.kind==='worker'){
@@ -553,7 +595,7 @@ canvas.onpointerup=e=>{
     }else if(to && u && isUnit(u)){
       const pickedUnits=g.selectedUnits.length?g.selectedUnits:[u as Unit]
       if(resource){
-        const type=resourceOf(resource)
+        const type=resourceOf(resource,g.player.era)
         const workers=pickedUnits.filter(unit=>unit.kind==='worker')
         if(type&&workers.length){
           let any=false

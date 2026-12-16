@@ -1,6 +1,6 @@
 # Tahap 4 — Zaman Perunggu dan Ekonomi Logam
 
-**Status** — Rencana; keputusan desain utama sudah ditetapkan.
+**Status** — Selesai.
 
 **Tujuan** — Pemain dan AI dapat menyelesaikan transisi Zaman Batu ke Zaman Perunggu melalui Temple, memilih jalur Europe atau Asia, lalu memakai Elder's House sebagai pusat baru serta menambang batu dan besi dengan aturan yang sama.
 
@@ -115,20 +115,20 @@ Panel bawah setelah transisi memiliki empat kelompok utama:
 
 ## 7. Kriteria selesai
 
-- [ ] Temple selesai menampilkan pilihan Europe/Asia dengan biaya 500 Kayu dan waktu 90 detik.
-- [ ] Riset transisi dapat dibatalkan selama berjalan dengan pengembalian 500 Kayu.
-- [ ] Riset transisi berjalan tanpa menghentikan pelatihan unit di Altar/Fight Pit.
-- [ ] Setelah 90 detik, Temple otomatis menjadi Elder's House, Altar hilang, dan Worker menjadi Zaman Perunggu.
-- [ ] Temple dan Elder's House memakai diameter 3,2× diameter Hut.
-- [ ] Laju kayu Zaman Batu 0,8/detik, Zaman Perunggu 1,2/detik, dan hingga 1,6/detik setelah upgrade.
-- [ ] Kondisi menang/kalah memakai Elder's House sebagai pusat setelah transisi.
-- [ ] Worker Zaman Batu tidak dapat menambang batu; Worker Zaman Perunggu dapat menambang batu dan besi.
-- [ ] Deposit besi berisi 10.000, penempatannya simetris, dan bisa ditambang/disetor.
-- [ ] Worker kelebihan pada satu deposit besi menunggu secara alami tanpa pemblokiran perintah.
-- [ ] Panel Elder's House memiliki empat kelompok tombol yang ditetapkan.
-- [ ] AI dapat melakukan transisi dan menambang batu/besi tanpa bonus.
-- [ ] `npm run build`, `npm test`, dan `npm run test:browser` lulus.
-- [ ] `README.md`, `ATURAN-GAME.md`, dan `JEJAK-PENGERJAAN.md` diperbarui.
+- [x] Temple selesai menampilkan pilihan Europe/Asia dengan biaya 500 Kayu dan waktu 90 detik.
+- [x] Riset transisi dapat dibatalkan selama berjalan dengan pengembalian 500 Kayu.
+- [x] Riset transisi berjalan tanpa menghentikan pelatihan unit di Altar/Fight Pit.
+- [x] Setelah 90 detik, Temple otomatis menjadi Elder's House, Altar hilang, dan Worker menjadi Zaman Perunggu.
+- [x] Temple dan Elder's House memakai diameter 3,2× diameter Hut.
+- [x] Laju kayu Zaman Batu 0,8/detik, Zaman Perunggu 1,2/detik, dan hingga 1,6/detik setelah upgrade.
+- [x] Kondisi menang/kalah memakai Elder's House sebagai pusat setelah transisi.
+- [x] Worker Zaman Batu tidak dapat menambang batu; Worker Zaman Perunggu dapat menambang batu dan besi.
+- [x] Deposit besi berisi 10.000, penempatannya simetris, dan bisa ditambang/disetor.
+- [x] Worker kelebihan pada satu deposit besi menunggu secara alami tanpa pemblokiran perintah.
+- [x] Panel Elder's House memiliki empat kelompok tombol yang ditetapkan.
+- [x] AI dapat melakukan transisi dan menambang batu/besi tanpa bonus.
+- [x] `npm run build`, `npm test`, dan `npm run test:browser` lulus.
+- [x] `README.md`, `ATURAN-GAME.md`, dan `JEJAK-PENGERJAAN.md` diperbarui.
 
 ## 8. Verifikasi
 

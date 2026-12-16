@@ -1,22 +1,24 @@
 // Tahap 3 â€” dikerjakan oleh OpenCode (Big Pickle), bukan ChatGPT.
 // Melanjutkan fondasi Tahap 2.5 (ChatGPT) dengan loop Zaman Batu end-to-end.
-import {N,bank,blue,red,activeFeaturesGrid,block,camps,deep,dist,features,height,index,local,nearest,obstacleRadius,point,resourceOf,resetFeatures,river,route,terrain} from './land.ts'
-import type {Point,Feature} from './land.ts'
+import {N,bank,blue,red,activeFeaturesGrid,block,camps,deep,dist,features,height,index,local,nearest,obstacleRadius,point,resourceOf,resetFeatures,river,route,terrain,templePlots} from './land.ts'
+import type {Point,Feature,Era} from './land.ts'
 
 export const V=N*2
 
 export type BuildKind='hut'|'warehouse'|'fightpit'|'stonecutter'|'temple'
 export type UnitKind='worker'|'scout'|'warrior'|'slinger'|'maceman'
 export type TrainJob='worker'|'scout'|'warrior'|'slinger'|'maceman'
-export type ResearchJob='shoes'|'berry'|'firewood'|'mace'|'leatherShoes'|'leatherSling'|'boneArmor'|'strength'|'wickerSling'
+export type EraCulture='europe'|'asia'
+export type ResearchJob='shoes'|'berry'|'firewood'|'mace'|'leatherShoes'|'leatherSling'|'boneArmor'|'strength'|'wickerSling'|'storage'
 export type Job=TrainJob|ResearchJob
+export const templeRadius=1.88*3.2
 
 export const buildDefs:Record<BuildKind,{name:string,food:number,wood:number,time:number,hp:number,radius:number}> = {
   hut:{name:'Hut',food:0,wood:40,time:8,hp:180,radius:1.88},
   warehouse:{name:'Warehouse',food:0,wood:120,time:20,hp:420,radius:2.2},
   fightpit:{name:'Fight Pit',food:0,wood:150,time:22,hp:520,radius:2.45},
   stonecutter:{name:'Stonecutter',food:0,wood:200,time:22,hp:460,radius:2.2},
-  temple:{name:'Temple',food:0,wood:500,time:35,hp:700,radius:2.7},
+  temple:{name:'Temple',food:0,wood:500,time:35,hp:700,radius:templeRadius},
 }
 export const trainDefs:Record<TrainJob,{name:string,food:number,wood:number,time:number,at:'altar'|'fightpit',pop:number}> = {
   worker:{name:'Worker',food:35,wood:0,time:12,at:'altar',pop:1},
@@ -25,7 +27,7 @@ export const trainDefs:Record<TrainJob,{name:string,food:number,wood:number,time
   slinger:{name:'Slinger',food:50,wood:0,time:18,at:'fightpit',pop:1},
   maceman:{name:'Maceman',food:50,wood:30,time:20,at:'fightpit',pop:1},
 }
-export const researchDefs:Record<ResearchJob,{name:string,food:number,wood:number,time:number,at:BuildKind|'altar'}> = {
+export const researchDefs:Record<ResearchJob,{name:string,food:number,wood:number,iron?:number,time:number,at:BuildKind|'altar'|'eldersHouse'}> = {
   shoes:{name:'Fur Shoes',food:0,wood:60,time:18,at:'altar'},
   berry:{name:'Berry Comb',food:0,wood:80,time:20,at:'warehouse'},
   firewood:{name:'Firewood Ropes',food:0,wood:80,time:20,at:'warehouse'},
@@ -35,6 +37,7 @@ export const researchDefs:Record<ResearchJob,{name:string,food:number,wood:numbe
   boneArmor:{name:'Bone Armor',food:60,wood:40,time:22,at:'stonecutter'},
   strength:{name:'Strength Training',food:80,wood:0,time:22,at:'stonecutter'},
   wickerSling:{name:'Wicker Sling',food:30,wood:60,time:20,at:'stonecutter'},
+  storage:{name:'Storage / Gathering Upgrade',food:0,wood:80,iron:40,time:25,at:'eldersHouse'},
 }
 // Compatibility export for old UI/tests naming.
 export const jobs = {
@@ -44,23 +47,25 @@ export const jobs = {
   berry:researchDefs.berry, firewood:researchDefs.firewood, mace:researchDefs.mace,
   leatherShoes:researchDefs.leatherShoes, leatherSling:researchDefs.leatherSling,
   boneArmor:researchDefs.boneArmor, strength:researchDefs.strength, wickerSling:researchDefs.wickerSling,
+  storage:researchDefs.storage,
 }
 
 export const capacity=13
-export const radius:Record<BuildingKind,number>={altar:3.25,bulwark:1.8,hut:1.88,warehouse:2.2,fightpit:2.45,stonecutter:2.2,temple:2.7}
+export const radius:Record<BuildingKind,number>={altar:3.25,bulwark:1.8,hut:1.88,warehouse:2.2,fightpit:2.45,stonecutter:2.2,temple:templeRadius,eldersHouse:templeRadius}
 export const titles:Record<string,string>={
   altar:'Altar',bulwark:'Bulwark',hut:'Hut',warehouse:'Warehouse',fightpit:'Fight Pit',stonecutter:'Stonecutter',temple:'Temple',
+  eldersHouse:"Elder's House",
   worker:'Worker',scout:'Scout',warrior:'Warrior',slinger:'Slinger',maceman:'Maceman',
-  oak:'Pohon Oak',pine:'Pohon Pinus',cherry:'Pohon Ceri',stone:'Batu',berry:'Semak Beri'
+  oak:'Pohon Oak',pine:'Pohon Pinus',cherry:'Pohon Ceri',stone:'Batu',berry:'Semak Beri',iron:'Deposit Besi'
 }
-export type BuildingKind=BuildKind|'altar'|'bulwark'
+export type BuildingKind=BuildKind|'altar'|'bulwark'|'eldersHouse'
 export type RallyPoint=Point & {resource?:Feature}
-export type Building=Point & {kind:BuildingKind,red:boolean,hp:number,max:number,progress:number,rally?:RallyPoint}
+export type Building=Point & {kind:BuildingKind,red:boolean,hp:number,max:number,progress:number,rally?:RallyPoint,culture?:EraCulture}
 export type UnitOrder={type:'move',to:Point}|{type:'build',building:Building}
 export type Unit=Point & {
   kind:UnitKind,red:boolean,hp:number,max:number,heading:number,walk:number,
   path:Point[],goal:Point,moving:boolean,working:boolean,resource?:Feature,site?:Building,
-  carry:number,carryType?:'food'|'wood',target?:Entity,attackCd:number,dead?:boolean,
+  carry:number,carryType?:'food'|'wood'|'iron',target?:Entity,attackCd:number,dead?:boolean,
   attackMove?:Point,depositTarget?:Building,orders?:UnitOrder[]
 }
 export type Entity=Building|Unit
@@ -91,10 +96,15 @@ export class Settlement{
   units:Unit[]=[]
   queue:{job:Job,elapsed:number}[]=[]
   shoes=false; berry=false; firewood=false; mace=false; leatherShoes=false; leatherSling=false; boneArmor=false; strength=false; wickerSling=false
+  storage=false
+  era:Era='stone'
+  culture?:EraCulture
+  transition?:{culture:EraCulture,elapsed:number,temple:Building}
   threatened?:Unit
   towerShot=-1
   food=140
   wood=80
+  iron=0
   sight=new Uint8Array(V*V)
   constructor(enemy:boolean){
     this.red=enemy
@@ -111,18 +121,18 @@ export class Settlement{
   get reserved(){return this.queue.reduce((sum,q)=>sum+(isTrain(q.job)?trainDefs[q.job].pop:0),0)}
   get available(){return this.limit-this.active-this.reserved}
   get production(){
-    const rates={food:0,wood:0}
+    const rates={food:0,wood:0,iron:0}
     for(const u of this.workers){
       const node=u.resource || (u as any)._resume
       if(!node || (!u.working && u.carry<=0)) continue
-      const type=resourceOf(node)
-      if(type) rates[type]+=this.gatherRate(type)
+      const type=resourceOf(node,this.era)
+      if(type) rates[type]+=this.gatherNodeRate(node)
     }
     return rates
   }
   hasBuilding(kind:BuildingKind){return this.buildings.some(b=>b.kind===kind&&b.progress===1)}
   hasResearch(job:ResearchJob){return (this as any)[job]===true}
-  researchedCount(){return ['shoes','berry','firewood','mace','leatherShoes','leatherSling','boneArmor','strength','wickerSling'].filter(k=>(this as any)[k]).length}
+  researchedCount(){return ['shoes','berry','firewood','mace','leatherShoes','leatherSling','boneArmor','strength','wickerSling','storage'].filter(k=>(this as any)[k]).length}
   speed(unit:Unit){
     let s=unitSpeedBase[unit.kind]
     if(unit.kind==='worker'&&this.shoes)s*=1.2
@@ -136,14 +146,20 @@ export class Settlement{
     return combatDps[unit.kind]*(1+(unit.kind==='slinger'&&this.wickerSling?.15:0)+(unit.kind==='warrior'&&this.strength?.15:0)+(unit.kind==='maceman'&&this.strength?.15:0))
   }
   carryCap(_u:Unit){return 10}
-  gatherRate(type:'food'|'wood'){
-    let r=type==='food'?1:0.8
-    if(type==='food'&&this.berry)r*=1.18
-    if(type==='wood'&&this.firewood)r*=1.18
-    return r
+  gatherRate(type:'food'|'wood'|'iron'){
+    if(type==='food')return this.berry?1.18:1
+    if(type==='iron')return .7
+    if(this.era==='bronze')return this.storage||this.firewood?1.6:1.2
+    return .8*(this.firewood?1.18:1)
+  }
+  gatherNodeRate(f:Feature){
+    const type=resourceOf(f,this.era)
+    if(!type)return 0
+    if(f.kind==='stone')return this.storage?1.2:1
+    return this.gatherRate(type)
   }
   depositPoint(){ // nearest finished drop-off to altar by default
-    const drops=this.buildings.filter(b=>b.progress===1&&(b.kind==='altar'||b.kind==='warehouse'))
+    const drops=this.buildings.filter(b=>b.progress===1&&(b===this.altar||b.kind==='warehouse'))
     return drops[0]||this.altar
   }
   reason(job:Job){
@@ -151,10 +167,13 @@ export class Settlement{
       if(this.hasResearch(job))return 'Sudah diteliti'
       if(this.queue.some(q=>q.job===job))return 'Dalam antrean'
       const def=researchDefs[job]
-      if(def.at==='altar'){/*ok*/} else if(!this.hasBuilding(def.at as BuildingKind))return 'Perlu '+buildDefs[def.at as BuildKind].name
+      if(def.at!=='altar'&&!this.hasBuilding(def.at as BuildingKind))
+        return 'Perlu '+(def.at==='eldersHouse'?"Elder's House":buildDefs[def.at as BuildKind].name)
       if(job==='leatherSling'&& !this.hasBuilding('stonecutter'))return 'Perlu Stonecutter'
       if(this.food<def.food)return 'Kurang pangan'
       if(this.wood<def.wood)return 'Kurang kayu'
+      const iron=(def as any).iron||0
+      if(iron&&this.iron<iron)return 'Kurang besi'
       return ''
     }
     const def=trainDefs[job]
@@ -175,6 +194,7 @@ export class Settlement{
     const r=this.reason(job); if(r)return false
     const def=isResearch(job)?researchDefs[job]:trainDefs[job]
     this.food-=def.food; this.wood-=def.wood
+    if(isResearch(job)&&(def as any).iron)this.iron-=(def as any).iron
     this.queue.push({job,elapsed:0}); return true
   }
   cancel(i:number){
@@ -182,6 +202,19 @@ export class Settlement{
     const [q]=this.queue.splice(i,1)
     const def=isResearch(q.job)?researchDefs[q.job]:trainDefs[q.job]
     this.food+=def.food; this.wood+=def.wood
+    if(isResearch(q.job)&&(def as any).iron)this.iron+=(def as any).iron
+  }
+  startEra(culture:EraCulture,temple:Building){
+    if(this.era!=='stone'||this.transition||temple.kind!=='temple'||temple.red!==this.red||temple.progress<1||!this.buildings.includes(temple)||this.wood<500)return false
+    this.wood-=500
+    this.transition={culture,elapsed:0,temple}
+    return true
+  }
+  cancelEra(){
+    if(!this.transition)return false
+    this.wood+=500
+    this.transition=undefined
+    return true
   }
   visible(p:Point){ return this.sight[Math.floor(p.z*2)*V+Math.floor(p.x*2)]>215 }
   reveal(){
@@ -195,7 +228,7 @@ export class Settlement{
         if(d<r*r)s[z*V+x]=Math.max(s[z*V+x],Math.min(255,(r*r-d)*44/r))
       }
     }
-    for(const b of this.buildings)if(b.progress===1)circle(b,b.kind==='altar'?24:b.kind==='bulwark'?13:8)
+    for(const b of this.buildings)if(b.progress===1)circle(b,b===this.altar?24:b.kind==='bulwark'?13:8)
     for(const u of this.units)if(!u.dead)circle(u,u.kind==='scout'?15:8)
   }
 }
@@ -237,7 +270,7 @@ export class Game {
   get units(){return [...this.player.units,...this.ai.units].filter(u=>!u.dead)}
   get sight(){return this.player.sight}
   visible(p:Point){return this.player.visible(p)}
-  radiusOf(kind:BuildingKind){return kind==='altar'?3.25:kind==='bulwark'?1.8:buildDefs[kind as BuildKind].radius}
+  radiusOf(kind:BuildingKind){return radius[kind]}
   reveal(){ for(const side of this.sides)side.reveal(); this.revision++ }
 
   private begin(side:Settlement){
@@ -278,7 +311,7 @@ export class Game {
       const rally=origin.rally
       if(rally){
         let assigned=false
-        if(job==='worker'&&rally.resource&&rally.resource.stock>0&&!rally.resource.gone&&resourceOf(rally.resource))
+        if(job==='worker'&&rally.resource&&rally.resource.stock>0&&!rally.resource.gone&&resourceOf(rally.resource,side.era))
           assigned=this.gather(u,rally.resource)
         if(!assigned)this.move(u,rally,rally.resource?gatherReach:0)
       }else if(job==='worker'){
@@ -394,21 +427,22 @@ export class Game {
   }
 
   gather(u:Unit,f:Feature){
-    if(u.kind!=='worker'||!resourceOf(f)||f.stock<=0)return false
+    const side=u.red?this.ai:this.player
+    if(u.kind!=='worker'||!resourceOf(f,side.era)||f.stock<=0)return false
     const occupied=new Set(this.units.filter(v=>v!==u).map(v=>{ const p=v.path[0]||v; return index(p.x,p.z) }))
     const path=route(this.grid,u,f,gatherReach,occupied)
     if(path.length&&occupied.has(index(path[0].x,path[0].z)))return false
     if(dist(path[0]||u,f)>gatherReach)return false
     this.stop(u); u.resource=f; u.goal=f; u.path=path; return true
   }
-  closest(u:Unit,type:'food'|'wood'){
+  closest(u:Unit,type:'food'|'wood'|'iron'){
     const side=u.red?this.ai:this.player
-    const options=features.filter(f=>resourceOf(f)===type&&f.stock>0&&side.visible(f))
+    const options=features.filter(f=>resourceOf(f,side.era)===type&&f.stock>0&&side.visible(f))
     options.sort((a,b)=>dist(a,u)-dist(b,u))
     return options.some(f=>this.gather(u,f))
   }
   private nearestDrop(side:Settlement,u:Point){
-    const drops=side.buildings.filter(b=>b.progress===1&&(b.kind==='altar'||b.kind==='warehouse'))
+    const drops=side.buildings.filter(b=>b.progress===1&&(b===side.altar||b.kind==='warehouse'))
     drops.sort((a,b)=>dist(a,u)-dist(b,u)); return drops[0]||side.altar
   }
 
@@ -416,9 +450,10 @@ export class Game {
     const prev=this.preview,from=index(u.x,u.z)
     if(prev&&prev.p.x===p.x&&prev.p.z===p.z&&prev.u===u&&prev.kind===kind&&prev.from===from)return prev
     const grid=this.grid.slice(); block(grid,p,this.radiusOf(kind))
-    const path=route(grid,u,p,buildReach)
+    const path=route(grid,u,p,this.buildReachFor(kind))
     this.preview={p:{...p},u,kind,from,grid,path}; return this.preview
   }
+  private buildReachFor(kind:BuildingKind){ return Math.max(buildReach,this.radiusOf(kind)+.6) }
   placement(p:Point,u?:Selectable,kind:BuildKind=(this.placing||'hut') as BuildKind){
     u??=this.selected
     if(!u||!('red' in u)||u.kind!=='worker')return 'Pilih Worker'
@@ -436,7 +471,7 @@ export class Game {
       if(!side.visible({x,z}))return 'Jelajahi lokasi ini dahulu'
     }
     const plan=this.sitePlan(p,u,kind)
-    if(plan.grid[index(u.x,u.z)]||dist(plan.path[0]||u,p)>buildReach)return 'Lokasi tidak terjangkau'
+    if(plan.grid[index(u.x,u.z)]||dist(plan.path[0]||u,p)>this.buildReachFor(kind))return 'Lokasi tidak terjangkau'
     return ''
   }
   private createBuilding(u:Unit,p:Point,kind:BuildKind){
@@ -448,7 +483,7 @@ export class Game {
     this.grid=plan.grid; this.preview=undefined
     side.wood-=buildDefs[kind].wood; side.food-=buildDefs[kind].food
     side.buildings.push(b)
-    for(const v of this.units)if(v.path.length){ const reach=v.site?buildReach:v.resource?gatherReach:0; v.path=route(this.grid,v,v.goal,reach) }
+    for(const v of this.units)if(v.path.length){ const reach=v.site?this.buildReachFor(v.site.kind):v.resource?gatherReach:0; v.path=route(this.grid,v,v.goal,reach) }
     if(!u.red){this.placing=''; this.msg='Fondasi '+buildDefs[kind].name+' ditempatkan'}
     return {b,plan}
   }
@@ -463,8 +498,9 @@ export class Game {
   }
   resume(u:Unit,b:Building){
     if(u.kind!=='worker'||u.red!==b.red||b.progress>=1)return false
-    const path=route(this.grid,u,b,buildReach)
-    if(dist(path[0]||u,b)>buildReach)return false
+    const reach=this.buildReachFor(b.kind)
+    const path=route(this.grid,u,b,reach)
+    if(dist(path[0]||u,b)>reach)return false
     this.stop(u); u.site=u.goal=b; u.path=path; return true
   }
 
@@ -484,15 +520,16 @@ export class Game {
     // destroyed
     const side=b.red?this.ai:this.player
     side.buildings=side.buildings.filter(x=>x!==b)
+    if(side.transition?.temple===b)side.cancelEra()
     this.selectedBuildings=this.selectedBuildings.filter(x=>x!==b)
-    if(this.selected===b) this.selected=this.selectedUnits[0] || this.selectedBuildings[0] || (b.red?this.ai:this.player).altar
+    if(this.selected===b) this.selected=this.selectedUnits[0] || this.selectedBuildings[0] || (side.altar.hp>0?side.altar:undefined)
     // unblock grid for non-altar/bulwark built structures
     if(b.kind!=='altar'&&b.kind!=='bulwark'){
       // rebuild grid simply
       this.rebuildGrid()
     }
-    if(b.kind==='altar'){
-      this.result=b.red?'Altar lawan telah jatuh.':'Altar desamu telah jatuh.'
+    if(b===side.altar){
+      this.result=b.red?titles[b.kind]+' lawan telah jatuh.':titles[b.kind]+' desamu telah jatuh.'
     }else this.msg=titles[b.kind]+(b.red?' lawan':'')+' hancur'
   }
   private rebuildGrid(){
@@ -513,6 +550,7 @@ export class Game {
           this.resourcesRevision++
         }
       }else if(!f.gone){
+        if(f.kind==='iron'&&f.depletedAt===undefined)f.depletedAt=this.t
         f.gone=true
         gridDirty=true
         this.resourcesRevision++
@@ -619,7 +657,9 @@ export class Game {
       const drop=chosen||this.nearestDrop(side,u)
       const reach=this.depositReach(drop)
       if(dist(u,drop)>reach+0.2){ u.goal=drop; u.path=route(this.grid,u,drop,reach); return }
-      if(u.carryType==='food') side.food+=u.carry; else side.wood+=u.carry
+      if(u.carryType==='food') side.food+=u.carry
+      else if(u.carryType==='iron') side.iron+=u.carry
+      else side.wood+=u.carry
       const type=u.carryType
       u.carry=0; u.carryType=undefined
       const prev=(u as any)._resume as Feature|undefined
@@ -635,23 +675,23 @@ export class Game {
     if(!job) return
     if('stock' in job){ // resource
       const f=job as Feature
-      if(f.stock<=0){ this.stop(u); if(!side.red) this.msg='Sumber daya habis'; if(u.orders?.length)return; this.closest(u, resourceOf(f)||'wood'); return }
+      if(f.stock<=0){ this.stop(u); if(!side.red) this.msg='Sumber daya habis'; if(u.orders?.length)return; this.closest(u, resourceOf(f,side.era)||'wood'); return }
       if(dist(u,f)>gatherReach+.01){ this.stop(u); return }
-      const type=resourceOf(f)
+      const type=resourceOf(f,side.era)
       if(!type){ this.stop(u); return }
       // Tahap 3: finite node -> carry -> deposit at drop-off -> resume same node.
       if(u.carry>0 && u.carryType && u.carryType!==type){ this.deposit(u,f); return }
       if(u.carry>=side.carryCap(u)){ this.deposit(u,f); return }
       u.heading=Math.atan2(f.x-u.x,f.z-u.z)
       u.working=true
-      const take=Math.min(dt*side.gatherRate(type), f.stock, side.carryCap(u)-u.carry)
+      const take=Math.min(dt*side.gatherNodeRate(f), f.stock, side.carryCap(u)-u.carry)
       u.carry+=take; u.carryType=type; f.stock-=take
       if(f.stock<=0){ f.stock=0; u.working=false }
       if(u.carry>=side.carryCap(u)-1e-6 || f.stock<=0){ u.working=false; this.deposit(u,f); }
       if(f.stock<=0 && !side.red) this.msg='Sumber daya habis'
     }else{
       const b=job as Building
-      if(dist(u,b)>buildReach+.01){ this.stop(u); return }
+      if(dist(u,b)>this.buildReachFor(b.kind)+.01){ this.stop(u); return }
       u.heading=Math.atan2(b.x-u.x,b.z-u.z)
       u.working=true
       b.progress=Math.min(1,b.progress+dt/buildDefs[b.kind as BuildKind].time)
@@ -674,6 +714,23 @@ export class Game {
     if(u.hp<=0) this.killUnit(u)
   }
 
+  private buildSite(side:Settlement,builder:Unit,kind:BuildKind){
+    const plot=templePlots[Number(side.red)]
+    const keepPlotClear=kind!=='temple'&&side.era==='stone'&&!side.hasBuilding('temple')
+    const safe=(p:Point)=>!keepPlotClear||dist(p,plot)>this.radiusOf('temple')+this.radiusOf(kind)+.6
+    if(kind==='temple'&&this.build(builder,plot,kind))return true
+    for(const [x,z] of [[7,6],[1,-6],[10,2],[-4,5],[10,-8],[-8,3],[5,9]])
+      if(safe(local(side.altar,x,z))&&this.build(builder,local(side.altar,x,z),kind))return true
+    for(let r=10;r<=30;r+=2){
+      for(let a=0;a<16;a++){
+        const ang=a*Math.PI/8
+        const p=local(side.altar,Math.cos(ang)*r,Math.sin(ang)*r)
+        if(safe(p)&&this.build(builder,p,kind))return true
+      }
+    }
+    return false
+  }
+
   // AI uses same rules/costs.
   private decide(){
     const side=this.ai; const foe=this.player
@@ -688,6 +745,7 @@ export class Game {
     // build economy/military buildings
     const want:(BuildKind)[]=[]
     if(!side.hasBuilding('warehouse') && !side.buildings.some(b=>b.kind==='warehouse')) want.push('warehouse')
+    if(side.era==='stone' && !side.hasBuilding('temple') && !side.buildings.some(b=>b.kind==='temple')) want.push('temple')
     if(side.huts<2 && !side.buildings.some(b=>b.kind==='hut'&&b.progress<1)) want.push('hut')
     if(side.hasBuilding('warehouse') && !side.hasBuilding('fightpit') && !side.buildings.some(b=>b.kind==='fightpit')) want.push('fightpit')
     if(side.hasBuilding('fightpit') && !side.hasBuilding('stonecutter') && !side.buildings.some(b=>b.kind==='stonecutter')) want.push('stonecutter')
@@ -696,10 +754,12 @@ export class Game {
     if(builder && want.length){
       const kind=want[0]
       if(!side.reasonBuild(kind)){
-        for(const [x,z] of [[7,6],[1,-6],[10,2],[-4,5],[10,-8],[-8,3],[5,9]]){
-          if(this.build(builder,local(side.altar,x,z),kind)) break
-        }
+        this.buildSite(side,builder,kind)
       }
+    }
+    if(side.era==='stone'&&!side.transition){
+      const temple=side.buildings.find(b=>b.kind==='temple'&&b.progress===1)
+      if(temple&&side.wood>=500)side.startEra(side.red?'europe':'asia',temple)
     }
 
     // assign idle workers
@@ -707,8 +767,11 @@ export class Game {
       if(u.site || u.path.length || u.target) continue
       if(u.carry>=side.carryCap(u)){ this.deposit(u); continue }
       if(u.resource && u.resource.stock>0) continue
-      const needFood = side.food < side.wood*0.9 || side.workers.filter(w=>w.carryType==='food'||(w.resource && resourceOf(w.resource)==='food')).length < Math.ceil(side.workers.length/2)
-      this.closest(u, needFood?'food':'wood')
+      const needFood = side.food < side.wood*0.9 || side.workers.filter(w=>w.carryType==='food'||(w.resource && resourceOf(w.resource,side.era)==='food')).length < Math.ceil(side.workers.length/2)
+      const ironWorkers = side.workers.filter(w=>w.carryType==='iron'||(w.resource&&resourceOf(w.resource,side.era)==='iron')).length
+      const needIron = side.era==='bronze'&&ironWorkers<Math.max(2,Math.floor(side.workers.length*.25))
+      const type: 'food'|'wood'|'iron'=needIron?'iron':needFood?'food':'wood'
+      if(!this.closest(u,type)&&type!=='wood')this.closest(u,'wood')
     }
 
     // research
@@ -721,6 +784,7 @@ export class Game {
     if(side.hasBuilding('stonecutter') && !side.strength) side.enqueue('strength')
     if(side.hasBuilding('stonecutter') && !side.wickerSling) side.enqueue('wickerSling')
     if(side.hasBuilding('stonecutter') && !side.boneArmor) side.enqueue('boneArmor')
+    if(side.era==='bronze' && !side.storage) side.enqueue('storage')
 
     // train
     if(side.queue.length<2){
@@ -788,17 +852,45 @@ export class Game {
       if(!moved)break
     }
   }
+  private updateEra(side:Settlement,dt:number){
+    const transition=side.transition
+    if(!transition)return
+    const temple=transition.temple
+    if(!side.buildings.includes(temple)||temple.hp<=0||temple.progress<1){ side.cancelEra(); return }
+    transition.elapsed+=dt
+    if(transition.elapsed<90)return
+    const oldAltar=side.altar
+    temple.kind='eldersHouse'
+    temple.culture=transition.culture
+    side.culture=transition.culture
+    side.era='bronze'
+    side.transition=undefined
+    if(oldAltar!==temple){
+      oldAltar.hp=0
+      side.buildings=side.buildings.filter(b=>b!==oldAltar)
+      for(const u of side.units)if(u.depositTarget===oldAltar)u.depositTarget=temple
+      if(this.selected===oldAltar)this.selected=temple
+      this.selectedBuildings=[...new Set(this.selectedBuildings.map(b=>b===oldAltar?temple:b))].filter(b=>b.hp>0)
+    }
+    side.altar=temple
+    this.rebuildGrid()
+    this.reveal()
+    if(!side.red)this.msg='Zaman Perunggu · '+(side.culture==='europe'?'Europe':'Asia')
+  }
 
   tick(dt:number){
     if(this.result) return
     if(this.player.altar.hp<=0||this.ai.altar.hp<=0){
-      this.result=this.player.altar.hp<=0?'Altar desamu telah jatuh.':'Altar lawan telah jatuh.'
+      this.result=this.player.altar.hp<=0
+        ?titles[this.player.altar.kind]+' desamu telah jatuh.'
+        :titles[this.ai.altar.kind]+' lawan telah jatuh.'
       return
     }
     this.t+=dt
     this.decide()
     for(const side of this.sides){
       this.train(side,dt)
+      this.updateEra(side,dt)
       for(const u of [...side.units]) this.updateUnit(side,u,dt)
     }
     this.separateUnits()

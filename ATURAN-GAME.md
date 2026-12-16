@@ -81,6 +81,7 @@ Target desain untuk era setelah Zaman Batu. Aturan ini berlaku untuk semua pemai
 - Satu gundukan deposit besi berisi **10.000 Metal**.
 - Batas ideal **15 Worker per Warehouse** untuk satu gundukan besi bersifat lunak, bukan penguncian perintah. Batas ini muncul secara alami lewat mekanika tabrakan/antrean di sekitar deposit: 15 Worker menambang aktif, sedangkan kelebihannya tetap ditugaskan tetapi menunggu/mengantre sehingga efisiensi per Worker turun.
 - Setelah isinya habis, bekas lubang tambang kosong dapat langsung dipasangi bangunan **Mine** saat memasuki era Revolusi Industri. Mine menghasilkan **20 besi setiap 5 detik** secara otomatis tanpa Worker.
+- Laju tambang besi awal sekitar **0,7 Metal/detik** per Worker dengan kapasitas angkut 10.
 - Deposit besi tidak pernah muncul tepat di sebelah Altar awal. Deposit berada di luar lingkaran markas awal, pada jarak menengah hingga tengah peta, dengan tiga zona:
   1. **Dekat area ekspansi pertama**: setiap pemain dijamin memiliki 1–2 gundukan aman dalam jarak berjalan kaki sekitar 10–20 detik dari Altar. Gundukan dapat tersembunyi di balik hutan, di kaki bukit/tebing, atau dekat sumber air tawar. Scout dianjurkan dikirim sejak Zaman Batu agar Temple dapat ditempatkan dekat gundukan besi pertama.
   2. **Area netral/wilayah liar**: sering dijaga predator seperti Tiger, Bear, atau Boar. Predator harus disingkirkan sebelum Worker dapat membangun Warehouse dan menambang dengan aman.
@@ -100,14 +101,14 @@ Setelah Temple menjadi Elder's House, panel bawah memiliki empat kelompok utama:
 
 - **Produksi Unit**: tombol melatih Worker (Europe/Asia).
 - **Riset Naik Zaman**: tombol naik ke Iron Age, dengan syarat bangunan Forge/Barracks serta biaya kayu dan besi.
-- **Riset Ekonomi & Peta**: tombol **Mapping** (membuka penglihatan penuh wilayah teritori) dan **Storage/Gathering Upgrade** (mempercepat panen atau menambah kapasitas angkut).
+- **Riset Ekonomi & Peta**: tombol **Mapping** (membuka penglihatan penuh wilayah teritori) dan **Storage/Gathering Upgrade** (mempercepat panen atau menambah kapasitas angkut). Storage/Gathering Upgrade berbiaya 80 kayu + 40 besi, waktu 25 detik, dan menaikkan laju kayu Zaman Perunggu menjadi 1,6/detik.
 - **Status & Titik Setor**: Elder's House otomatis berfungsi sebagai drop-off makanan, kayu, dan besi, serta memancarkan lingkaran batas wilayah (territory).
 
 ### 5. Laju ekonomi kayu berdasarkan era
 
 - **Zaman Batu**: 0,8 Building Materials/detik per Worker.
 - **Zaman Perunggu**: otomatis naik menjadi 1,2 Building Materials/detik per Worker setelah evolusi.
-- Setelah riset gudang/peningkatan pengumpulan yang relevan: hingga **1,6 Building Materials/detik** per Worker.
+- Setelah riset gudang/peningkatan pengumpulan yang relevan (Firewood Ropes atau Storage/Gathering Upgrade): hingga **1,6 Building Materials/detik** per Worker.
 
 ## Penambangan Batu berdasarkan Era
 

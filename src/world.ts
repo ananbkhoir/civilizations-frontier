@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {shallows,bank,clamp,dist,features,floorY,height,N,random,roadDist} from './land.ts'
+import {shallows,bank,clamp,dist,features,floorY,height,N,random,roadDist,resourceOf} from './land.ts'
 import type {Point,Feature} from './land.ts'
 import {Game,V,radius,titles,isFeature,isUnit} from './game.ts'
 import type {Unit,Building,Entity} from './game.ts'
@@ -56,6 +56,7 @@ export class World {
     hut:stoneBuilding('hut',enemy),foundation:stoneBuilding('foundation',enemy),
     warehouse:stoneBuilding('warehouse',enemy),fightpit:stoneBuilding('fightpit',enemy),
     stonecutter:stoneBuilding('stonecutter',enemy),temple:stoneBuilding('temple',enemy),
+    elderEurope:stoneBuilding('elderEurope',enemy),elderAsia:stoneBuilding('elderAsia',enemy),
   }))
   flames=new Map<Building,T.Group>()
   ember=new T.IcosahedronGeometry(1)
@@ -348,7 +349,8 @@ export class World {
       this.buildings.delete(b)
     }
     for(const b of buildings){
-      const shape=this.shapes[Number(b.red)][b.progress<1?'foundation':b.kind]
+      const key=b.progress<1?'foundation':b.kind==='eldersHouse'?(b.culture==='asia'?'elderAsia':'elderEurope'):b.kind
+      const shape=(this.shapes[Number(b.red)] as Record<string,T.BufferGeometry>)[key]
       let mesh=this.buildings.get(b)
       if(!mesh){
         mesh=new T.Mesh(shape,this.paint)
@@ -358,6 +360,7 @@ export class World {
         this.buildings.set(b,mesh)
       }
       mesh.geometry=shape
+      mesh.scale.setScalar(b.kind==='temple'||b.kind==='eldersHouse'?radius.temple/2.7:1)
       mesh.visible=!b.red||g.visible(b)
       if(mesh.visible&&b.kind==='altar')this.campfire(b,g.t)
     }
@@ -434,10 +437,11 @@ export class World {
     if(g.selected&&'progress' in g.selected&&!isFeature(g.selected))selectedBuildings.add(g.selected as Building)
     for(const b of g.buildings){
       if(b.red&&!g.visible(b))continue
-      const y=height(b.x,b.z)+(b.kind==='altar'?5.96:b.kind==='bulwark'?6.7:3.86)
+      const big=b.kind==='temple'||b.kind==='eldersHouse'
+      const y=height(b.x,b.z)+(b.kind==='altar'?5.96:b.kind==='bulwark'?6.7:big?10:3.86)
       if(b.progress<1){
         hp(b,y-1,b.progress,108,'#ffc349',(titles[b.kind]||b.kind)+' · '+Math.floor(100*b.progress)+'%')
-      }else if(b.kind==='altar'||selectedBuildings.has(b)||b.hp<b.max){
+      }else if(b.kind==='altar'||b.kind==='eldersHouse'||selectedBuildings.has(b)||b.hp<b.max){
         hp(b,y,b.hp/b.max,106,b.red?'#f6554b':'#49bbff',titles[b.kind])
       }
     }
@@ -467,9 +471,9 @@ export class World {
       }
     }
     const selectedFeature=isFeature(g.selected)?g.selected:undefined
-    if(selectedFeature&&selectedFeature.kind!=='stone'){
+    if(selectedFeature&&resourceOf(selectedFeature,g.player.era)){
       const f=selectedFeature
-      const fallen=f.kind!=='berry'&&f.kind!=='stone'&&!!f.felled
+      const fallen=f.kind!=='berry'&&f.kind!=='stone'&&f.kind!=='iron'&&!!f.felled
       const y=height(f.x,f.z)+(f.kind==='berry'?1.05:fallen?1.25:2.7)*f.size
       hp(f,y,clamp(f.stock/f.max,0,1),122,'#8ee6ff',(titles[f.kind]||f.kind)+' · '+Math.floor(f.stock))
     }
@@ -477,8 +481,11 @@ export class World {
       const f=this.resource(g,this.pointer)
       if(f){
         const x=(this.pointer.x+1)*836,y=(1-this.pointer.y)*470.5
-        if(f.kind==='stone')notice('Tidak bisa ditambang',clamp(x,140,1532),clamp(y+46,118,739))
-        else notice((f.kind==='berry'?'Petik beri':'Tebang pohon')+' · sisa '+Math.floor(f.stock),clamp(x,120,1552),clamp(y+46,118,739))
+        if(!resourceOf(f,g.player.era))notice('Tidak bisa ditambang',clamp(x,140,1532),clamp(y+46,118,739))
+        else{
+          const label=f.kind==='berry'?'Petik beri':f.kind==='stone'?'Tambang batu':f.kind==='iron'?'Tambang besi':'Tebang pohon'
+          notice(label+' · sisa '+Math.floor(f.stock),clamp(x,120,1552),clamp(y+46,118,739))
+        }
       }
     }
     if(this.hint.visible&&this.pointer&&this.preview){

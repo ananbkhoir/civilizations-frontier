@@ -43,10 +43,13 @@ class Model{
 
 export function tree(kind:string,v:number){
   const m=new Model()
-  if(kind==='stone'){
+  if(kind==='stone'||kind==='iron'){
+    const colors=kind==='iron'
+      ?[0x4b5563,0x6b7280,0x8a94a6,0x8a5a3c]
+      :[0x8e887d,0xc7bba0,0xa29c90,0x716e66]
     for(let i=0;i<5;i++){
       const r=i===0?.93:.26+rand()*.46
-      m.add(rock,[0x8e887d,0xc7bba0,0xa29c90,0x716e66][(v+i)%4],i?Math.cos(i*2)*.89:0,r*.35,i?Math.sin(i*2)*.84:0,r,r*(.6+rand()),r*.88,rand(),rand())
+      m.add(rock,colors[(v+i)%4],i?Math.cos(i*2)*.89:0,r*.35,i?Math.sin(i*2)*.84:0,r,r*(.6+rand()),r*.88,rand(),rand())
     }
     return m.mesh()
   }
@@ -225,7 +228,7 @@ function hideRoof(m:Model,y:number,r:number,h:number,team:number){
   m.add(thatch,team,0,y+.76*h,0,.355*r,h*.21,.355*r)
   m.add(cone,bark,0,y+.99*h,0,.145*r,h*.29,.145*r)
 }
-export function stoneBuilding(kind:'altar'|'bulwark'|'hut'|'foundation'|'warehouse'|'fightpit'|'stonecutter'|'temple',enemy=false){
+export function stoneBuilding(kind:'altar'|'bulwark'|'hut'|'foundation'|'warehouse'|'fightpit'|'stonecutter'|'temple'|'elderEurope'|'elderAsia',enemy=false){
   const m=new Model(),team=enemy?0xcc3724:0x1453ad
   const rng=random(125)
   if(kind==='altar'){
@@ -341,6 +344,38 @@ export function stoneBuilding(kind:'altar'|'bulwark'|'hut'|'foundation'|'warehou
     m.add(rock,0xa89b84,-1.3,.35,1.05,.42,.32,.38,.2,.4)
     m.add(rock,0x857967,-1.55,.2,1.25,.3,.24,.28,0,1.1)
     banner(m,-1.65,1.7,.25,team,.55)
+  }else if(kind==='elderEurope'){
+    // Bronze Age European center: stone hall with timber posts and tiled roof.
+    for(let i=0;i<3;i++){
+      const r=2.65-i*.2
+      m.add(drum,[0x7a6a56,0xa08a69,0xc5ad86][i],0,.01+i*.2,0,r,.3,r)
+    }
+    m.block(0x9a846a,0,.45,0,3.9,.8,2.7)
+    for(const s of [-1,1]){
+      for(const j of [-1,1])m.add(prism,bark,s*1.7,1.3,j*.85,.16,2.2,.16)
+      m.block(team,s*1.74,1.45,.85,.22,.9,.7)
+    }
+    m.block(0x8a745d,0,1.2,-1.0,3.1,1.45,.45)
+    m.block(dark,0,1.2,1.18,1.05,1.45,.22)
+    m.block(gold,0,1.9,1.3,1.2,.16,.2)
+    roof(m,1.95,2.55,1.65,1.55,true,true)
+    banner(m,-2.0,2.0,1.15,team,.72)
+    banner(m,2.0,2.0,1.15,team,.72)
+  }else if(kind==='elderAsia'){
+    // Bronze Age Asian center: stepped base and tiered roofs.
+    for(let i=0;i<3;i++){
+      const r=2.65-i*.22
+      m.add(drum,[0x7b6a58,0xa08a6d,0xc9b28d][i],0,.01+i*.2,0,r,.3,r)
+    }
+    m.block(0x9b8568,0,.5,0,3.6,.9,2.8)
+    for(const s of [-1,1])for(const j of [-1,1])m.add(prism,bark,s*1.32,1.25,j*.9,.14,2.0,.14)
+    m.block(team,0,1.4,1.05,2.5,1.0,.16)
+    roof(m,1.95,2.25,1.75,1.25,true,true)
+    m.block(0x8e7862,0,2.7,0,1.5,.8,1.2)
+    roof(m,3.15,1.75,1.35,1.25,false,true)
+    m.add(cone,gold,0,4.65,0,.2,.6,.2)
+    banner(m,-2.05,2.0,.85,team,.7)
+    banner(m,2.05,2.0,.85,team,.7)
   }else if(kind==='temple'){
     // Stone Age temple placeholder (transition building). Tahap 3.
     for(let i=0;i<3;i++){

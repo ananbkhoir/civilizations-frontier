@@ -118,7 +118,7 @@ export function miniTerrain(atlas:HTMLCanvasElement){
   }
   for(const f of features){
     if(f.gone)continue
-    ctx.fillStyle=f.kind==='stone'?'#af9a79':f.kind==='berry'?'#fa6671':'#2e5529'
+    ctx.fillStyle=f.kind==='stone'?'#af9a79':f.kind==='berry'?'#fa6671':f.kind==='iron'?'#6f7f95':'#2e5529'
     ctx.fillRect(f.x*2-1,f.z*2-1,3,3)
   }
   return ctx.getImageData(0,0,V,V)
