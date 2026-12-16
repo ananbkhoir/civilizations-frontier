@@ -8,6 +8,7 @@ Dokumen ini mencatat siapa yang mengerjakan bagian proyek agar mudah ditelusuri.
 |---|---|---|---|
 | Tahap 0–2.5 (eksisting di repo) | ChatGPT (berdasarkan catatan serah-terima pengguna) | Selesai/tersedia di repo | Fondasi game, menu/lobi, dunia 3D, pembukaan Zaman Batu (Altar/Bulwark/Hut/Worker/Scout), ekonomi dasar, kabut, minimap, tes awal. |
 | Tahap 3 | OpenCode (Big Pickle, non-ChatGPT) | Selesai | Loop Zaman Batu end-to-end: ekonomi nyata, bangunan/riset Stone Age, militer dasar, kemenangan Altar hancur, AI dasar. |
+| Tahap 4 | — | Rencana | Zaman Perunggu: transisi Temple → Elder's House, budaya Europe/Asia, batu dan besi, AI transisi. Lihat `TAHAP-4.md`. |
 
 ## Konvensi Penandaan
 
