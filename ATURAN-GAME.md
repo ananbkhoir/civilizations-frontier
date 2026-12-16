@@ -232,12 +232,12 @@ Perkiraan untuk uji keseimbangan Zaman Batu adalah setidaknya 3 Worker untuk sap
 
 ### Pemicu dan batas pengejaran
 
-- Harimau, beruang, dan buaya menyerang otomatis jika target yang sesuai memasuki jangkauan agresi atau menyerang mereka lebih dahulu. Target darat mencakup Worker dan Scout. Predator tidak memulai serbuan acak ke markas dari jauh.
-- Babi hutan dan Mammoth bereaksi ketika diserang lebih dahulu atau terjadi kontak sangat dekat saat berburu. Melintas biasa tidak memicu serangan.
+- Harimau, beruang, dan buaya menyerang otomatis jika target yang sesuai memasuki jangkauan agresi atau menyerang mereka lebih dahulu. Target darat mencakup Worker dan unit tempur; **Scout/Pathfinder Zaman Batu dikecualikan** dan tidak diserang predator liar (lihat Bagian 27). Predator tidak memulai serbuan acak ke markas dari jauh.
+- Babi hutan dan Mammoth bersifat netral jika hanya dilewati; keduanya baru mengamuk dan mengejar balik setelah diserang lebih dahulu. Melintas biasa tidak memicu serangan.
 - Hewan yang mengejar terikat pada wilayah asal. Ketika target lolos melewati batas pengejaran, hewan berhenti mengejar dan kembali ke titik asal. Dalam batas ini pemain dapat memancing hewan menuju Bulwark atau kelompok pekerja.
 - Unit dan bangunan dengan serangan area yang dapat mengenai kawan hanya menyerang satwa liar atas perintah manual.
 
-Parameter yang belum ditentukan meliputi radius agresi, ambang kontak dekat, batas pengejaran tiap spesies, dan apakah Mammoth yang mati otomatis masih bisa dipanen.
+Aturan terperinci mengenai pos jaga, target terdekat, pengecualian Scout, body blocking, dan status implementasi ada di **Bagian 27**.
 
 ## Perairan dan penyeberangan
 
@@ -321,7 +321,7 @@ Di game War Selection, hanya ada 3 jenis sumber daya (resources) utama dari awal
 - Kegunaan: Dipakai untuk melatih hampir semua unit manusia (pekerja, infanteri, kavaleri) dan melakukan beberapa riset.
 - Cara mendapatkan:
   - Zaman Batu: Memetik semak beri, berburu hewan darat, dan memancing ikan di tepi air dangkal.
-  - Zaman Logam & Abad Pertengahan: Membangun ladang gandum (Farm untuk Eropa), peternakan unggas (Poultry Yard untuk Asia), dan memakai kapal nelayan di laut.
+  - Zaman Logam & Abad Pertengahan: Membangun ladang gandum (Farm untuk Eropa; detail di Bagian 28), peternakan unggas (Poultry Yard untuk Asia), dan memakai kapal nelayan di laut.
   - Era Industri: Memakai traktor dan kapal pukat (Trawler), atau membangun sawah padi (Rice Farm khusus China).
 
 2. **Bahan Bangunan / Kayu (Building Materials)**
@@ -937,9 +937,10 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 
 ### 22.3 Catatan Implementasi
 
-- Peta build saat ini berukuran **N = 112 satuan** dengan diameter Temple sekitar **12,03 satuan**, sehingga lebar peta hanya sekitar **9,3× lebar Temple**.
-- Rasio Temple/Hut di build saat ini sudah **3,2× diameter Hut** (selaras dengan patokan sekitar 3×), tetapi skala peta belum memenuhi target 35–45× lebar Temple.
-- Perbesaran peta, penyesuaian kecepatan unit, dan konversi ukuran px menjadi target tahap lanjut; jangan mengecilkan Temple untuk mengejar rasio peta.
+- Peta default 1v1/Tiny saat ini berukuran **N = 128 satuan** dengan diameter Temple sekitar **12,03 satuan**, sehingga lebar peta sekitar **10,6× lebar Temple** (naik dari 9,3× pada 112). Opsi peta lain: 160, 192, dan 224.
+- Dengan skala baru, jarak markas lewat jalur aktual sekitar **68 satuan (5,6× lebar Temple)**: Worker sekitar 28,3 detik, Scout 15,6 detik. Lintas peta lurus: Worker 53,3 detik, Scout 29,4 detik.
+- Rasio Temple/Hut di build saat ini sudah **3,2× diameter Hut** (selaras dengan patokan sekitar 3×), tetapi skala peta masih di bawah target 35–45× lebar Temple dan jarak markas masih di bawah 15–20×.
+- Peta 128 memakai layout klasik yang diskalakan (basis, ford, jalan, bukit, dan danau ikan); peta 160+ masih memakai layout generik. Perbesaran lebih lanjut memerlukan penyesuaian kecepatan unit, kamera, ford/jalan, dan kepadatan resource; jangan mengecilkan Temple untuk mengejar rasio peta.
 
 ## 23. Perbaikan Bangunan / Repair (Target)
 
@@ -1010,3 +1011,76 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 - Syarat **4 Hut** sebelum Temple dan batas **satu Temple** di Zaman Batu belum diterapkan; saat ini Temple dapat dibangun selama kayu cukup.
 - Baru ada satu bangunan pusat aktif; belum ada Elder's House/Town Center tambahan, Town Hall, atau aturan kalah berdasarkan sisa salah satu pusat.
 - Setelah transisi, pusat kalah/menang saat ini adalah Elder's House tunggal. Aturan multi-pusat dan syarat 4 Hut menjadi target tahap lanjut.
+
+## 27. Perilaku Predator: Territorial Leash dan Aturan Target (Referensi & Target)
+
+**Status**: aturan desain; implementasi prototipe sudah memiliki radius agresi dan leash, tetapi beberapa aturan baru—pengecualian Scout, pemilihan target terdekat, body blocking, dan pengecualian serangan area—belum sepenuhnya diterapkan.
+
+### 27.1 Diam & Deteksi (Idle & Aggro)
+
+- **Stationary Guard**: predator seperti Harimau, Beruang, dan Buaya tidak berkeliaran bebas ke seluruh peta. Mereka berdiam di pos jaga tertentu—biasanya area tambang besi/batu, hutan luar, atau tepi rawa.
+- **Menyerang saat didekati**: begitu unit pemain (Worker, pasukan, atau kapal nelayan untuk Buaya) masuk ke **aggro range** predator, predator mengejar dan menggigit target terdekat.
+- **Pengecualian Scout**: **Scout/Pathfinder Zaman Batu tidak diserang** oleh predator liar meskipun berjalan tepat di samping Harimau atau Beruang.
+- Predator tidak memulai serbuan acak ke markas dari jauh; mereka hanya bereaksi terhadap target yang masuk wilayah jaga.
+
+### 27.2 Batas Jarak Kejar (Limited Pursuit / Leash)
+
+- Semua predator memiliki **leash range** pendek. Jika target berhasil keluar dari wilayah jaga, predator berhenti mengejar, berbalik arah, dan kembali ke titik awalnya.
+- **Baiting**: pemain dapat memancing Harimau atau Babi Hutan ke arah Bulwark atau kerumunan Worker/pasukan di markas agar predator dibunuh bersama-sama.
+
+### 27.3 Perilaku Khusus Tiap Predator
+
+- **Harimau & Beruang**: sangat agresif jika didekati, gigitan sakit, dan menghasilkan **0 daging** saat mati—murni rintangan peta.
+- **Buaya (Alligator)**: hanya berpatroli di perairan dangkal/rawa. Menyerang Worker yang memancing di tepi air maupun **Fishing Boat** yang melintas terlalu dekat. Hasil hanya **150 daging**, terlalu sedikit dibanding risikonya.
+- **Babi Hutan & Mammoth**: netral jika hanya dilewati; baru mengamuk dan mengejar balik setelah diserang lebih dahulu. Seluruh Mammoth di peta mati otomatis pada menit ke-12.
+
+### 27.4 Interaksi dengan Pasukan Pemain
+
+- **Tidak ditembaki otomatis oleh senjata area**: bangunan atau pasukan dengan serangan area (splash damage) yang berisiko melukai kawan tidak menembaki predator liar secara otomatis; serangan harus diperintahkan manual.
+- **Body blocking**: unit lain dapat digerakkan untuk menghalangi badan predator yang sedang mengejar Worker sekarat, memberi waktu Worker keluar dari leash.
+
+### 27.5 Status Implementasi Saat Ini
+
+- **Sudah ada**: pos jaga dengan pergerakan kecil di sekitar `home`, aggro range, leash, kembali ke `home` saat target lolos, hasil 0 daging untuk Harimau/Beruang, 150 daging untuk Buaya, Boar/Mammoth defensif, Mammoth mati otomatis di menit 12, dan mekanik baiting.
+- **Nilai prototipe saat ini** (dapat disetel): Harimau range 5/leash 10; Beruang 5/9; Buaya 6/8; Babi Hutan 1/9; Mammoth 1,6/10.
+- **Belum sesuai aturan baru**:
+  - Scout masih dapat menjadi target predator; pengecualian Scout belum diterapkan.
+  - Pemilihan target memakai kandidat pertama yang cocok, belum tentu target terdekat.
+  - Belum ada sistem splash damage/friendly fire; menara saat ini menembaki hewan yang mengancam secara otomatis (single-target). Saat splash ditambahkan, predator liar harus dikecualikan dari auto-target.
+  - Body blocking baru berupa soft collision antarunit, belum mekanik eksplisit.
+  - Babi Hutan/Mammoth masih dapat terpicu oleh kontak sangat dekat; aturan baru “hanya setelah diserang” belum diterapkan.
+  - Pos jaga khusus batu/hutan/rawa belum dipetakan; Harimau/Beruang ditempatkan di dekat tambang besi yang dijaga, Buaya di sungai.
+
+## 28. Farm Eropa dan Gandum (Referensi & Target)
+
+**Status**: referensi/target; implementasi prototipe masih memakai parameter lama dan belum memiliki Sickle, Tractor, batas 5 Worker per petak, drop-off Farm, atau ladang cincin.
+
+### 28.1 Cara Kerja & Biaya
+
+- Farm (Eropa) terbuka di **Zaman Perunggu** dan memunculkan petak gandum di sekeliling bangunan dengan biaya kayu; Worker memanen gandum lalu menyetorkannya.
+- **Biaya mendirikan Farm**: **450 Building Materials/Kayu**.
+- **Menanam Gandum (Sow Wheat)**: klik Farm lalu klik tombol tanam seharga **250 Kayu** untuk memunculkan lingkaran petak gandum di sekitar Farm.
+- **Otomatisasi Tanam Ulang (Auto-Sowing)**: tombol otomatis di menu Farm dapat diaktifkan agar Farm memakai 250 kayu untuk menanam petak baru begitu ladang mulai habis, tanpa klik manual terus-menerus.
+- **Titik setor**: Farm sekaligus berfungsi sebagai drop-off pangan, sehingga Worker tidak perlu berjalan ke Warehouse/Elder's House.
+
+### 28.2 Syarat Pekerja & Batas Panen
+
+- **Wajib Worker era Logam ke atas**: Worker sisa Zaman Batu tidak dapat memanen gandum; hanya Worker yang sudah berevolusi ke Zaman Perunggu (Europe/Asia) ke atas yang bisa memanen.
+- **Batas per petak**: maksimal **5 populasi Worker (5 Worker)** dapat memanen satu petak gandum yang sama secara bersamaan.
+- **Sickle (Zaman Besi)**: riset di dalam Farm seharga **300 Kayu + 100 Besi** untuk meningkatkan kecepatan panen gandum Worker.
+- **Tractor (Revolusi Industri)**: diproduksi di Factory, memanen gandum dengan kecepatan **10/detik**, jauh lebih cepat dibanding Worker biasa yang maksimal **2,0/detik**.
+
+### 28.3 Ciri Visual
+
+- **Zaman Perunggu & Besi**: lumbung/podok bundar berdinding kayu dengan atap jerami mengerucut dan spanduk tim di depan.
+- **Era Industri (Industrial Farm)**: berubah menjadi gudang kayu beratap pelana modern.
+- **Wheat Ring**: cincin petak gandum kuning keemasan yang tumbuh melingkari lumbung, bukan petak kotak.
+- **Saat dipanen**: rumpun gandum menyusut dan menghilang satu per satu sampai cincin habis dan siap ditanam ulang.
+
+### 28.4 Status Implementasi Saat Ini
+
+- Farm hanya dapat dibangun oleh Europe di Zaman Perunggu; setelah transisi semua Worker menjadi Zaman Perunggu, sehingga Worker Zaman Batu tidak dapat memanen gandum. Belum ada pemeriksaan eksplisit per unit untuk usia Worker.
+- Parameter prototipe saat ini: biaya Farm **160 kayu**, biaya tanam **40 kayu**, hasil **1.000 gandum**, waktu tumbuh **32 detik**, laju panen **1,35/detik**. Auto-sowing sudah ada dan aktif secara default; biaya tanam ulang 40 kayu.
+- Belum diterapkan: biaya 450/250, laju 2,0/detik, batas 5 Worker per petak, Sickle, Tractor, Farm sebagai drop-off, dan model lingkaran gandum.
+- Model saat ini masih berupa rangka/petak persegi dengan baris gandum; belum ada Industrial Farm.
+- Angka di Bagian 28 mengikuti brief terbaru. Tabel harga negara di Bagian 14 adalah referensi lama War Selection dan dapat berbeda.
