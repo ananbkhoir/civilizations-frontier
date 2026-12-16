@@ -219,8 +219,8 @@ Target desain berdasarkan arahan pengguna. Pada Zaman Batu, laju pengumpulan dag
 | Unggas ternak | 750 per kelompok | Mendukung perkembangbiakan otomatis dan tetap dekat peternakan. |
 | Sapi | 800 per ekor | Menjauh ketika diserang. |
 | Rusa | 400 per ekor | Berlari cepat ketika didekati, dapat digiring ke arah pekerja atau Altar, dan tumbang dalam satu pukulan. |
-| Babi hutan | 400 per ekor | Defensif. Membalas dan mengejar saat diprovokasi. |
-| Mammoth | 1.600 per ekor | Defensif, dengan daya tahan dan pelindung tinggi. Semua yang masih hidup mati otomatis ketika waktu pertandingan mencapai **12:00**, terlepas dari waktu kemunculan. |
+| Babi hutan | 400 per ekor | Menyerang unit yang masuk jangkauan agresi (Scout/Pathfinder dikecualikan). |
+| Mammoth | 1.600 per ekor | Menyerang unit yang masuk jangkauan agresi (Scout/Pathfinder dikecualikan), dengan daya tahan dan pelindung tinggi. Semua yang masih hidup mati otomatis ketika waktu pertandingan mencapai **12:00**, terlepas dari waktu kemunculan. |
 | Buaya | 150 per ekor | Agresif di rawa dan tepian dangkal. Menyerang pekerja di tepi air serta perahu nelayan yang mendekat. Risiko tinggi dibanding hasil pangan. |
 
 Perkiraan untuk uji keseimbangan Zaman Batu adalah setidaknya 3 Worker untuk sapi, sekitar 4 untuk babi hutan dengan rotasi pekerja yang terluka, dan sekitar 13 untuk Mammoth atau bantuan Bulwark. Angka ini merupakan panduan strategi, bukan syarat jumlah unit untuk memulai perburuan.
@@ -232,8 +232,8 @@ Perkiraan untuk uji keseimbangan Zaman Batu adalah setidaknya 3 Worker untuk sap
 
 ### Pemicu dan batas pengejaran
 
-- Harimau, beruang, dan buaya menyerang otomatis jika target yang sesuai memasuki jangkauan agresi atau menyerang mereka lebih dahulu. Target darat mencakup Worker dan unit tempur; **Scout/Pathfinder Zaman Batu dikecualikan** dan tidak diserang predator liar (lihat Bagian 27). Predator tidak memulai serbuan acak ke markas dari jauh.
-- Babi hutan dan Mammoth bersifat netral jika hanya dilewati; keduanya baru mengamuk dan mengejar balik setelah diserang lebih dahulu. Melintas biasa tidak memicu serangan.
+- Harimau, beruang, buaya, babi hutan, dan mammoth menyerang otomatis jika unit yang sesuai memasuki jangkauan agresi. Target darat mencakup Worker dan unit tempur; **Scout/Pathfinder Zaman Batu dikecualikan** dan tidak diserang predator liar (lihat Bagian 27). Predator tidak memulai serbuan acak ke markas dari jauh.
+- Babi hutan dan Mammoth tidak lagi netral saat unit masuk jangkauan; melintas di luar jangkauan agresi tetap aman. Keduanya juga dapat dipancing dengan mekanik leash yang sama.
 - Hewan yang mengejar terikat pada wilayah asal. Ketika target lolos melewati batas pengejaran, hewan berhenti mengejar dan kembali ke titik asal. Dalam batas ini pemain dapat memancing hewan menuju Bulwark atau kelompok pekerja.
 - Unit dan bangunan dengan serangan area yang dapat mengenai kawan hanya menyerang satwa liar atas perintah manual.
 
@@ -321,7 +321,7 @@ Di game War Selection, hanya ada 3 jenis sumber daya (resources) utama dari awal
 - Kegunaan: Dipakai untuk melatih hampir semua unit manusia (pekerja, infanteri, kavaleri) dan melakukan beberapa riset.
 - Cara mendapatkan:
   - Zaman Batu: Memetik semak beri, berburu hewan darat, dan memancing ikan di tepi air dangkal.
-  - Zaman Logam & Abad Pertengahan: Membangun ladang gandum (Farm untuk Eropa; detail di Bagian 28), peternakan unggas (Poultry Yard untuk Asia), dan memakai kapal nelayan di laut.
+  - Zaman Logam & Abad Pertengahan: Membangun ladang gandum (Farm untuk Eropa; detail di Bagian 28), peternakan unggas (Poultry Yard untuk Asia; detail di Bagian 30), dan memakai kapal nelayan di laut.
   - Era Industri: Memakai traktor dan kapal pukat (Trawler), atau membangun sawah padi (Rice Farm khusus China).
 
 2. **Bahan Bangunan / Kayu (Building Materials)**
@@ -957,8 +957,9 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 
 ## 24. Garrison Menara dan Interaksi dengan Bulwark (Target)
 
-**Status**: belum diterapkan; saat ini Bulwark hanya menara pertahanan otomatis dan belum ada garrison untuk menara era mana pun.
+**Status Tahap 7** — Bulwark otomatis tanpa garrison, Guardian Tower tersedia mulai Perunggu. Lihat [panduan Tahap 7](TAHAP-7.md).
 
+- **Indikator jangkauan**: saat Bulwark atau Guardian Tower dipilih, tampilkan lingkaran jangkauan di tanah—Bulwark radius **8**, Guardian Tower radius **11**.
 - **Bulwark Zaman Batu tidak bisa diisi** oleh Worker maupun pasukan tempur. Bulwark bekerja otomatis dengan menembakkan batu ke musuh.
 - Jika Worker diklik kanan ke Bulwark Zaman Batu:
   - Bila HP Bulwark berkurang, Worker berjalan mendekat untuk **memperbaiki** (setelah mekanik repair tersedia).
@@ -1011,6 +1012,7 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 - Syarat **4 Hut** sebelum Temple dan batas **satu Temple** di Zaman Batu belum diterapkan; saat ini Temple dapat dibangun selama kayu cukup.
 - Baru ada satu bangunan pusat aktif; belum ada Elder's House/Town Center tambahan, Town Hall, atau aturan kalah berdasarkan sisa salah satu pusat.
 - Setelah transisi, pusat kalah/menang saat ini adalah Elder's House tunggal. Aturan multi-pusat dan syarat 4 Hut menjadi target tahap lanjut.
+- **Preview dan konstruksi Temple** memakai tapak radius yang sama dengan Temple jadi (6,0 satuan); selama konstruksi hanya tinggi model yang tumbuh, sehingga medan yang terlihat saat menempatkan sama dengan medan yang dipakai saat membangun.
 
 ## 27. Perilaku Predator: Territorial Leash dan Aturan Target (Referensi & Target)
 
@@ -1020,7 +1022,7 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 
 - **Stationary Guard**: predator seperti Harimau, Beruang, dan Buaya tidak berkeliaran bebas ke seluruh peta. Mereka berdiam di pos jaga tertentu—biasanya area tambang besi/batu, hutan luar, atau tepi rawa.
 - **Menyerang saat didekati**: begitu unit pemain (Worker, pasukan, atau kapal nelayan untuk Buaya) masuk ke **aggro range** predator, predator mengejar dan menggigit target terdekat.
-- **Pengecualian Scout**: **Scout/Pathfinder Zaman Batu tidak diserang** oleh predator liar meskipun berjalan tepat di samping Harimau atau Beruang.
+- **Pengecualian Scout**: **Scout/Pathfinder Zaman Batu tidak diserang** oleh predator liar—termasuk Harimau, Beruang, Buaya, Babi Hutan, dan Mammoth—meskipun berjalan tepat di sampingnya.
 - Predator tidak memulai serbuan acak ke markas dari jauh; mereka hanya bereaksi terhadap target yang masuk wilayah jaga.
 
 ### 27.2 Batas Jarak Kejar (Limited Pursuit / Leash)
@@ -1032,7 +1034,7 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 
 - **Harimau & Beruang**: sangat agresif jika didekati, gigitan sakit, dan menghasilkan **0 daging** saat mati—murni rintangan peta.
 - **Buaya (Alligator)**: hanya berpatroli di perairan dangkal/rawa. Menyerang Worker yang memancing di tepi air maupun **Fishing Boat** yang melintas terlalu dekat. Hasil hanya **150 daging**, terlalu sedikit dibanding risikonya.
-- **Babi Hutan & Mammoth**: netral jika hanya dilewati; baru mengamuk dan mengejar balik setelah diserang lebih dahulu. Seluruh Mammoth di peta mati otomatis pada menit ke-12.
+- **Babi Hutan & Mammoth**: menyerang unit yang masuk jangkauan agresi, sama seperti Harimau; Scout/Pathfinder tetap dikecualikan. Seluruh Mammoth di peta mati otomatis pada menit ke-12.
 
 ### 27.4 Interaksi dengan Pasukan Pemain
 
@@ -1041,14 +1043,11 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 
 ### 27.5 Status Implementasi Saat Ini
 
-- **Sudah ada**: pos jaga dengan pergerakan kecil di sekitar `home`, aggro range, leash, kembali ke `home` saat target lolos, hasil 0 daging untuk Harimau/Beruang, 150 daging untuk Buaya, Boar/Mammoth defensif, Mammoth mati otomatis di menit 12, dan mekanik baiting.
-- **Nilai prototipe saat ini** (dapat disetel): Harimau range 5/leash 10; Beruang 5/9; Buaya 6/8; Babi Hutan 1/9; Mammoth 1,6/10.
+- **Sudah ada**: pos jaga dengan pergerakan kecil di sekitar `home`, aggro range, leash, kembali ke `home` saat target lolos, hasil 0 daging untuk Harimau/Beruang, 150 daging untuk Buaya, Boar/Mammoth menyerang saat unit masuk jangkauan, Mammoth mati otomatis di menit 12, mekanik baiting, pemilihan target terdekat, dan pengecualian Scout/Pathfinder.
+- **Nilai prototipe saat ini** (dapat disetel): Harimau range 5/leash 10; Beruang 5/9; Buaya 6/8; Babi Hutan 3/9; Mammoth 4/10.
 - **Belum sesuai aturan baru**:
-  - Scout masih dapat menjadi target predator; pengecualian Scout belum diterapkan.
-  - Pemilihan target memakai kandidat pertama yang cocok, belum tentu target terdekat.
   - Belum ada sistem splash damage/friendly fire; menara saat ini menembaki hewan yang mengancam secara otomatis (single-target). Saat splash ditambahkan, predator liar harus dikecualikan dari auto-target.
   - Body blocking baru berupa soft collision antarunit, belum mekanik eksplisit.
-  - Babi Hutan/Mammoth masih dapat terpicu oleh kontak sangat dekat; aturan baru “hanya setelah diserang” belum diterapkan.
   - Pos jaga khusus batu/hutan/rawa belum dipetakan; Harimau/Beruang ditempatkan di dekat tambang besi yang dijaga, Buaya di sungai.
 
 ## 28. Farm Eropa dan Gandum (Referensi & Target)
@@ -1084,3 +1083,58 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 - Belum diterapkan: biaya 450/250, laju 2,0/detik, batas 5 Worker per petak, Sickle, Tractor, Farm sebagai drop-off, dan model lingkaran gandum.
 - Model saat ini masih berupa rangka/petak persegi dengan baris gandum; belum ada Industrial Farm.
 - Angka di Bagian 28 mengikuti brief terbaru. Tabel harga negara di Bagian 14 adalah referensi lama War Selection dan dapat berbeda.
+
+## 29. Prioritas Target, Stance, dan Interaksi Militer dengan Hewan (Referensi & Target)
+
+**Status**: sistem stance sudah diterapkan; prioritas target terperinci dan auto-retaliasi militer terhadap predator belum sepenuhnya diterapkan.
+
+### 29.1 Prioritas Target Otomatis terhadap Musuh
+
+Saat pasukan berada dalam mode **Aggressive**, unit menyerang musuh yang masuk jarak pandang dengan urutan prioritas:
+
+1. **Pasukan tempur musuh yang sedang menyerang balik.**
+2. **Worker musuh yang berada dalam jangkauan.**
+3. **Bangunan pertahanan (menara) dan bangunan biasa** seperti rumah atau gudang.
+
+### 29.2 Pengaruh Stance
+
+- **Aggressive (default)**: otomatis menembak dan mengejar musuh yang kabur sampai musuh mati atau keluar jauh dari jangkauan.
+- **Defensive / Guard**: hanya mengejar musuh dalam jarak pendek di sekitar titik berdiri, lalu kembali ke posisi semula.
+- **Hold Position / Stand Ground**: diam di tempat; hanya menembak musuh yang melintas masuk jarak tembak tanpa mengejar (penting untuk pemanah dan Sniper).
+- **Passive / Hold Fire**: tidak menyerang musuh sama sekali meskipun ditembaki, kecuali mendapat perintah serang manual.
+
+### 29.3 Perilaku Militer terhadap Hewan Predator
+
+- **Tidak ditembaki otomatis oleh senjata area**: pasukan atau menara dengan serangan ledakan area yang berisiko *friendly fire* (Catapult, Mortar, Howitzer, Rocket Launcher) tidak menembaki predator liar secara otomatis; pemain harus mengklik kanan hewan tersebut secara manual.
+- **Unit serangan tunggal** (Warrior, Archer, Soldier, dsb.) dalam mode Aggressive otomatis menyerang balik jika predator menggigit mereka atau jika mereka melewati jarak agresi predator (Harimau/Beruang, serta predator agresif lain).
+- **Prioritas lebih rendah dari pasukan musuh**: jika ada predator liar dan pasukan musuh sekaligus, unit militer mengabaikan hewan liar dan memfokuskan tembakan ke pasukan musuh terlebih dahulu.
+- **Tidak memanen daging**: pasukan militer yang membunuh Babi Hutan, Sapi, atau Buaya tidak dapat memotong/mengambil dagingnya. Bangkai tetap di tanah menunggu Worker datang memanen.
+
+### 29.4 Status Implementasi Saat Ini
+
+- **Sudah ada**: keempat stance (Aggressive default, Guard, Hold, Passive) beserta tombol UI dan pengujian perilakunya; unit militer hanya menyerang hewan liar lewat perintah manual; unit militer dapat membunuh hewan tetapi tidak memanen daging—hanya Worker yang dapat memotong bangkai; menara menyerang hewan yang mengancam secara otomatis (single-target).
+- **Belum sesuai aturan baru**:
+  - Auto-target musuh saat ini memilih target terdekat di antara unit musuh, lalu bangunan; belum membedakan “pasukan yang menyerang balik”, Worker, dan menara/bangunan sesuai urutan prioritas.
+  - Unit militer belum otomatis menyerang balik predator yang menggigit atau masuk aggro range; saat ini hanya lewat klik kanan/perintah manual.
+  - Sistem splash damage/friendly fire dan unit artileri belum ada di build; aturan “tidak auto-target predator” baru dicatat untuk tahap senjata area.
+  - Karena hewan liar belum menjadi target otomatis militer, prioritas “pasukan musuh lebih dulu daripada hewan” belum teruji di build saat ini.
+
+## 30. Poultry Yard Asia dan Unggas (Referensi & Target)
+
+**Status**: referensi/target; implementasi prototipe masih memakai parameter lama dan belum memiliki spawn batch 5 unggas di rally point maupun drop-off kandang.
+
+### 30.1 Biaya & Cara Kerja Dasar
+
+- Poultry Yard adalah sumber makanan utama jalur **Asia**, pengganti Farm gandum milik Eropa, dan terbuka mulai **Zaman Perunggu**.
+- **Biaya membangun**: **300 Kayu (Building Materials)**—lebih hemat lahan dan lebih murah dibanding Farm Eropa yang membutuhkan lahan luas.
+- **Produksi sekali klik**: setiap pemesanan di Poultry Yard mengeluarkan **5 ekor unggas ternak (Domestic Fowl)** sekaligus ke titik kumpul (rally point) yang ditentukan pemain.
+- **Total makanan per batch**: satu kelompok 5 unggas menghasilkan **750 makanan** (**150 daging per ekor**).
+- **Otomatisasi (Auto-Breeding)**: tombol ternak otomatis di menu Poultry Yard membuat unggas baru terus diproduksi secara berkala tanpa klik manual. Unggas tidak lagi berkeliaran jauh dari kandang.
+- **Titik setor makanan**: Poultry Yard sekaligus berfungsi sebagai gudang penyimpanan; Worker yang memotong daging langsung menyetorkannya ke kandang tanpa berjalan jauh.
+
+### 30.2 Status Implementasi Saat Ini
+
+- Poultry Yard hanya dapat dibangun oleh Asia di Zaman Perunggu; sudah ada tombol otomatis dan tombol “Biakkan” di panelnya.
+- Parameter prototipe saat ini: biaya bangunan **150 kayu**, biaya siklus **30 kayu**, hasil **750 makanan**, waktu tumbuh **26 detik**, laju panen **1,45/detik**. Auto-breeding aktif secara default.
+- Model saat ini menampilkan enam unggas kecil yang mengelilingi kandang; belum ada spawn 5 unggas di rally point, belum ada populasi unggas hidup yang bisa dibunuh/dipotong satu per satu, dan Poultry Yard belum menjadi drop-off.
+- Belum diterapkan: biaya 300 kayu, batch 5 ekor × 150 daging, auto-breeding berbasis batch, dan drop-off kandang.
