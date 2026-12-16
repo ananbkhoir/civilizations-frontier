@@ -566,6 +566,8 @@ Ciri khas peta 1v1 di War Selection:
 - Jarak markas cukup dekat: Pengintai (Scout) biasanya hanya butuh waktu sekitar 30 sampai 60 detik berjalan kaki dari markasmu untuk menemukan markas musuh.
 - Sumber daya pas untuk dua orang: Hanya tersedia 1–2 titik tambang besi per pemain di dekat markas, dan 1 titik tambang tambahan di area tengah peta sebagai bahan rebutan.
 
+Patokan skala Tiny yang lebih rinci serta konversi ukuran kanvas untuk game web ada di **Bagian 22**.
+
 ### 4) Arti "Simetris"
 Simetris berarti bentuk daratan dan pembagian sumber daya kedua sisi peta dibuat seimbang seperti bayangan cermin (mirror) supaya tidak ada pemain yang diuntungkan atau dirugikan oleh keberuntungan generator peta.
 
@@ -914,3 +916,97 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 - **Efek ke rekan tim**: animasi ripple/panah di peta utama 3–5 detik, kilatan ripple di minimap, efek suara, dan Spacebar dapat melompatkan kamera ke ping terbaru.
 - **Anti-spam**: batasi 3–5 ping per 10 detik; setelah itu tombol ping terkunci sementara (cooldown). Sediakan opsi mute ping per rekan tim lewat panel pemain (F1).
 - **Catatan implementasi Tahap 5**: ping peta dan sistem audio multiplayer belum diterapkan.
+
+## 22. Skala Peta Tiny dan Konversi Ukuran Game Web (Referensi & Target)
+
+**Status**: referensi War Selection dan target skala untuk game web; peta build Tahap 5 masih berupa peta kompak.
+
+### 22.1 Perbandingan Skala War Selection
+
+- Lebar peta **Tiny** setara sekitar **35–45 kali lebar Temple** yang berjejer.
+- Di Map Editor, peta Tiny berada di kisaran **150 × 150 hingga 200 × 200 satuan**, sedangkan diameter tapak Temple sekitar **4–5 satuan** (sekitar **3× lebih lebar dari Hut**).
+- Berjalan lurus dari satu ujung peta Tiny ke ujung seberangnya membutuhkan sekitar **45–60 detik** untuk Worker/Scout.
+- Jarak markas kedua pemain dalam mode **1v1** biasanya sekitar **15–20 lebar Temple**.
+
+### 22.2 Patokan Praktis Kanvas HTML5 (Target 1v1 Tiny)
+
+- **Worker**: 16 px
+- **Hut**: 48 px
+- **Temple / Elder's House**: 144 px (3× Hut)
+- **Ukuran peta Tiny (1v1)**: 5.000 × 5.000 px hingga 6.000 × 6.000 px (sekitar 35–42× lebar Temple).
+
+### 22.3 Catatan Implementasi
+
+- Peta build saat ini berukuran **N = 112 satuan** dengan diameter Temple sekitar **12,03 satuan**, sehingga lebar peta hanya sekitar **9,3× lebar Temple**.
+- Rasio Temple/Hut di build saat ini sudah **3,2× diameter Hut** (selaras dengan patokan sekitar 3×), tetapi skala peta belum memenuhi target 35–45× lebar Temple.
+- Perbesaran peta, penyesuaian kecepatan unit, dan konversi ukuran px menjadi target tahap lanjut; jangan mengecilkan Temple untuk mengejar rasio peta.
+
+## 23. Perbaikan Bangunan / Repair (Target)
+
+**Status**: belum diterapkan; bangunan saat ini tidak memiliki mekanik repair.
+
+- **Perintah manual**: pilih satu atau beberapa Worker (atau Engineer di era industri), lalu **klik kanan** bangunan yang HP-nya berkurang.
+- **Gratis**: perbaikan tidak memotong stok pangan, kayu, maupun besi.
+- **Lebih lambat dari membangun**: kecepatan pemulihan HP per detik saat repair jauh lebih lambat dibanding kecepatan mendirikan bangunan baru.
+- **Tidak pulih sendiri**: bangunan yang rusak/terbakar tidak akan kembali penuh tanpa disentuh Worker.
+- **Bisa keroyokan**: beberapa Worker yang ditugaskan ke bangunan yang sama mempercepat pemulihan HP, dengan aturan **diminishing returns** seperti saat membangun.
+- **Bangunan sekutu**: dalam mode tim, Worker pemain dapat memperbaiki bangunan pusat, menara, atau tembok milik rekan satu tim.
+- **Engineer (era Revolusi Industri)**: unit Engineer memiliki kecepatan membangun dan memperbaiki bangunan/kendaraan jauh lebih cepat daripada Worker biasa.
+- **Catatan implementasi**: klik kanan bangunan belum memiliki logika repair; belum ada unit Engineer.
+
+## 24. Garrison Menara dan Interaksi dengan Bulwark (Target)
+
+**Status**: belum diterapkan; saat ini Bulwark hanya menara pertahanan otomatis dan belum ada garrison untuk menara era mana pun.
+
+- **Bulwark Zaman Batu tidak bisa diisi** oleh Worker maupun pasukan tempur. Bulwark bekerja otomatis dengan menembakkan batu ke musuh.
+- Jika Worker diklik kanan ke Bulwark Zaman Batu:
+  - Bila HP Bulwark berkurang, Worker berjalan mendekat untuk **memperbaiki** (setelah mekanik repair tersedia).
+  - Bila HP penuh, Worker hanya berdiri di sampingnya dan **tidak masuk**.
+- **Garrison menara baru terbuka di era berikutnya**: Guardian Tower (Zaman Logam/Abad Pertengahan) atau bangunan pertahanan seperti Bunker/Pillbox.
+- **Syarat masuk menara garrison**:
+  - Hanya bisa memasukkan unit jika HP menara **100% penuh**.
+  - Jika HP menara sudah tergores sedikit saja, klik kanan Worker justru membuat Worker berdiri di luar untuk memperbaiki menara—rawan ditembaki musuh.
+  - Setiap unit yang masuk menempati satu kursi; kapasitas mengikuti spesifikasi menara.
+- **Catatan implementasi**: belum ada sistem garrison, kapasitas kursi, atau Guardian Tower; mekanik repair juga belum ada.
+
+## 25. Pola Peta Darat dan Laut (Referensi & Target)
+
+### 25.1 Empat Pola Utama War Selection
+
+1. **Dominan Daratan (Pangaea / Land Maps)** — sekitar **80–100% daratan**.
+   - Semua pemain berada di satu daratan raksasa yang saling terhubung.
+   - Air hanya berupa danau kecil atau sungai dangkal yang bisa diseberangi pasukan darat; dipakai untuk menangkap ikan.
+2. **Benua dengan Sungai / Selat (Continents / Lakes)** — sekitar **60–70% daratan**.
+   - Beberapa daratan besar atau pulau luas dipisahkan selat atau dihubungkan tanah genting sempit.
+   - Pertempuran berfokus di darat, tetapi penguasa laut dapat menembaki pesisir dan memotong jalur pasokan ikan.
+3. **Kepulauan (Islands / Archipelago)** — sekitar **30–40% daratan**.
+   - Setiap pemain/tim mulai di pulau terpisah yang dikelilingi laut dalam; kapal pengangkut dan armada laut wajib dibuat untuk menyerang.
+   - Negara maritim seperti Inggris (Dreadnought & Sea Fort) dan Turki (Steam Debarquer) lebih kuat di peta ini.
+4. **Peta Dunia Nyata (World Map / Custom Lobby / Battle Royale)** — sekitar **30% daratan dan 70% lautan**.
+   - Meniru proporsi geografis bumi, dengan jalur laut antarbenua; dapat menampung hingga **55 pemain**.
+
+### 25.2 Patokan Generator Peta Web (Target)
+
+- Untuk generator peta standar yang seimbang, gunakan **65–75% daratan** dan **25–35% perairan**.
+- Perairan sebaiknya berupa danau ikan di pinggir serta lautan pemisah di sisi tertentu—cukup luas untuk pertempuran darat, tetapi tetap strategis untuk perikanan dan serangan kapal.
+- **Catatan implementasi**: peta saat ini adalah peta darat kompak dengan satu sungai dan tiga penyeberangan; belum ada kapal, perikanan, atau generator pola darat/laut.
+
+## 26. Temple dan Bangunan Pusat (Referensi & Target)
+
+### 26.1 Aturan Zaman Batu (War Selection)
+
+- **Syarat membangun Temple**: pemain wajib memiliki minimal **4 Hut** terlebih dahulu sebelum ikon Temple (harga **500 kayu**) terbuka.
+- **Batas Zaman Batu**: pemain hanya diarahkan membangun **1 Temple** sebagai titik transisi ke Zaman Perunggu (Europe/Asia). Setelah riset selesai, Temple langsung berevolusi menjadi **Elder's House** dan Altar awal hancur otomatis.
+- **Bug versi lama**: pada early access 2019 pernah ada celah pemain mendirikan dua Temple sekaligus dan meriset Europe serta Asia bersamaan; pengembang sudah memperbaikinya.
+
+### 26.2 Bangunan Pusat Kedua / Ekspansi
+
+- **Baru terbuka di Zaman Perunggu ke atas**: setelah Temple pertama menjadi Elder's House, pemain dapat membangun **Elder's House** tambahan (atau Town Center di Abad Pertengahan) di lokasi baru, misalnya di dekat tambang besi yang jauh, untuk mempercepat produksi Worker dan menjadi titik setor sumber daya.
+- Temple kedua setelah naik zaman berfungsi sebagai cabang bangunan pusat/ekspansi era baru, bukan Temple transisi kedua.
+- **Syarat kalah**: pemain belum tereliminasi selama masih memiliki minimal satu bangunan pusat (Elder's House / Town Center / Town Hall) meskipun pusat pertamanya dihancurkan.
+
+### 26.3 Catatan Implementasi Tahap 5
+
+- Syarat **4 Hut** sebelum Temple dan batas **satu Temple** di Zaman Batu belum diterapkan; saat ini Temple dapat dibangun selama kayu cukup.
+- Baru ada satu bangunan pusat aktif; belum ada Elder's House/Town Center tambahan, Town Hall, atau aturan kalah berdasarkan sisa salah satu pusat.
+- Setelah transisi, pusat kalah/menang saat ini adalah Elder's House tunggal. Aturan multi-pusat dan syarat 4 Hut menjadi target tahap lanjut.
