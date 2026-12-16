@@ -799,3 +799,118 @@ Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Effi
 - Gudang Zaman Batu (100%): Pekerja menyetor 10 kayu -> stokmu bertambah 10 kayu.
 - Gudang Zaman Besi (130%): Pekerja menyetor 10 kayu -> stokmu otomatis bertambah 13 kayu (ada bonus tambahan sumber daya saat disetorkan).
 - Pekerja Industri (150%): Efisiensi pengumpulan dan setorannya meningkat lebih tinggi lagi di era modern.
+
+## 16. Tech Points, Monetisasi, dan Distribusi (Referensi & Arah Produk)
+
+**Status**: referensi War Selection dan arah produk untuk game web ini; **belum menjadi mekanik yang diimplementasikan** pada build Tahap 5. Angka dan harga dapat berubah mengikuti versi game aslinya.
+
+### 16.1 Tech Points (War Selection)
+
+- **Tech Points** adalah mata uang progresi **akun di luar pertandingan**, bukan sumber daya yang dikumpulkan Worker di peta. Poin tersimpan permanen di profil setelah pertandingan selesai.
+- **Fungsi utama**: membuka negara khusus era Revolusi Industri (China, Turki, Rusia, Inggris, Jerman, Jepang, dll.) dengan harga **10.000 Tech Points per negara**. Negara yang sama juga bisa dibeli langsung di toko dalam game.
+- **Cara menghitung poin**: pengembang tidak merilis rumus resmi; berdasarkan panduan komunitas, poin akhir pertandingan dihitung dari tiga pilar performa aktif:
+  1. **Ekonomi**: melatih banyak Worker secara konsisten, membangun gudang dekat sumber daya, dan mengumpulkan banyak sumber daya.
+  2. **Militer**: memproduksi pasukan tempur dan aktif bertempur membunuh unit atau menghancurkan bangunan musuh. Bermain pasif atau hanya bersembunyi menghasilkan poin sangat kecil.
+  3. **Teritori & Era**: memperluas batas wilayah dengan menara, meriset penglihatan, mencapai era lebih tinggi (Revolusi Industri), hingga membangun Wonder.
+- **Cara cepat mengumpulkan**:
+  - **Daily Double Bonus**: pertandingan pertama atau kemenangan pertama pada masing-masing mode (1v1, Team, FFA, Armageddon) memberi bonus **2×**, sekitar 200–400 Tech Points dibanding rata-rata normal 100–200 poin.
+  - **FFA 8 pemain**: mengeliminasi musuh secara bertahap di Bronze/Iron Age lalu memfokuskan ekonomi hingga akhir pertandingan dinilai efektif untuk memanen poin tanpa tekanan Ranked 1v1.
+  - **Jangan surrender terlalu cepat**: bertahan lebih lama dan tetap aktif menggerakkan ekonomi serta pasukan menghasilkan poin jauh lebih besar.
+
+**Sumber**: [Steam News — Tech Points](https://store.steampowered.com/news/app/1022450/view/2120573391710427030), [panduan Reddit r/WarSelection](https://www.reddit.com/r/WarSelection/comments/pve9ee/how_do_i_get_tech_points/), [diskusi Steam Community](https://steamcommunity.com/app/1022450/discussions/0/3771238415387806137/), [video penjelasan Tech Points](https://www.youtube.com/watch?v=Zpeig9lKg7k&t=123).
+
+### 16.2 Model Monetisasi War Selection (Referensi)
+
+- **Free-to-Play**: inti permainan gratis untuk semua pemain, termasuk PvP 1v1/Team/FFA, seluruh era Zaman Batu hingga Modern, dan negara dasar **Abstract Country**.
+- **Jalur gratis**: negara khusus era Revolusi Industri dapat dibuka tanpa uang asli dengan mengumpulkan 10.000 Tech Points per negara.
+- **Item yang dijual di toko dalam game** (pay-per-item, bukan DLC terpisah di Steam):
+  - Pembuka negara spesifik (12+ negara, misalnya China, Inggris, Turki, Rusia, Jerman, Prancis, Jepang).
+  - Mode permainan khusus (misalnya Survival melawan gerombolan musuh, Co-op/Custom Sandbox lanjutan).
+  - Kosmetik/skin bangunan atau unit yang **tidak memengaruhi statistik tempur**.
+  - Kupon/hadiah yang dapat dibeli atau ditukarkan untuk pemain lain.
+- **Kelebihan**: pemain tidak perlu membayar untuk bersaing di era awal hingga Abad Pertengahan karena unit setara.
+- **Kritik pemain**: tidak ada paket bundle diskon untuk membuka semua negara sekaligus; harga satuan setiap negara dan mode tambahan terasa mahal jika ingin mengoleksi semuanya.
+
+**Sumber**: [Steam Store — War Selection](https://store.steampowered.com/app/1022450/War_Selection/), [Markan Games](https://markan.games/games/1022450-war-selection/), [ulasan negatif Steam](https://steamcommunity.com/app/1022450/negativereviews/?browsefilter=toprated).
+
+### 16.3 Arah Monetisasi Game Web RTS Ini (Target)
+
+- **Model freemium**: faksi dasar (Abstract) dan seluruh era gratis; jual faksi/negara unik atau komandan spesial dengan gaya main berbeda. Faksi bisa dibuka gratis lewat grinding poin permainan atau dibeli instan.
+- **Kosmetik non-pay-to-win**: skin bangunan pusat, variasi bentuk prajurit, warna bendera, efek ledakan unik.
+- **Season Pass / Battle Pass**: misi harian/mingguan (misalnya "Menangkan 3 pertandingan" atau "Kumpulkan 10.000 Besi"). Pemain gratis tetap mendapat hadiah poin biasa; pembeli Pass mendapat skin eksklusif dan bonus progresi.
+- **Rewarded Ads opsional**: tidak ada pop-up iklan saat bermain. Tombol sukarela di menu utama, misalnya "Tonton iklan untuk menggandakan Tech Points pertandingan ini" atau roda hadiah harian.
+- **Distribusi**: rilis di portal game web global (Poki, CrazyGames, Itch.io) selain situs sendiri agar mendapat trafik dan sistem bagi hasil iklan/pembelian.
+- **Retensi sebelum monetisasi**: pastikan 3 menit pertama di Zaman Batu cepat, seru, dan mudah dipahami; bangun mode multiplayer dan papan peringkat agar pemain punya alasan kembali dan membeli kosmetik/faksi.
+
+### 16.4 Pembayaran, Toko, dan Promosi Pasar Indonesia (Target)
+
+- **Pembayaran lokal**: QRIS, GoPay, OVO, DANA, ShopeePay, dan pulsa melalui payment gateway seperti Midtrans, Xendit, atau Duitku. Untuk tahap awal solo developer dapat memakai Tripay atau webhook top-up/donasi seperti Saweria/Trakteer.
+- **Pembayaran global**: PayPal, Stripe, atau Xsolla dalam mata uang USD.
+- **Hard currency**: jual paket Gems/Coins, misalnya mulai Rp5.000–Rp10.000, lalu tukarkan di toko untuk membuka negara atau skin. Harga receh di bawah Rp15.000 dinilai paling laku.
+- **Starter Pack**: Rp10.000–Rp15.000 sekali beli, berisi 1 negara/faksi spesialis + 1 skin bangunan pusat + bonus Tech Points.
+- **Faksi lokal/Nusantara**: pertimbangkan Majapahit/Sriwijaya (Abad Pertengahan) atau Indonesia (era modern) sebagai daya tarik emosional.
+- **Referral & mabar**: bonus +20% Tech Points saat bermain satu tim dengan teman yang diundang; jual skin bendera/emblem klan.
+- **Iklan berhadiah**: tombol opsional "Tonton Iklan untuk +100 Tech Points" untuk pemain yang belum berbayar.
+- **Promosi**: video pendek TikTok/YouTube Shorts 30–60 detik dengan tautan langsung; gandeng streamer/kreator strategi lokal dengan creator code/kupon.
+
+## 17. Aturan Teknis Inti untuk Multiplayer Online (Target)
+
+**Status**: target arsitektur dan mekanik untuk tahap multiplayer; build saat ini masih simulasi lokal di browser.
+
+### 17.1 Anti-Cheat & Server-Authoritative
+
+- Jangan memercayai perhitungan sisi klien. Semua pengurangan sumber daya (pangan, kayu, besi), waktu selesai riset, dan penambahan Tech Points setelah pertandingan harus dihitung atau diverifikasi server.
+- **Fog of War aman**: server hanya mengirim koordinat unit/bangunan musuh yang sudah masuk radius pandang pemain; jangan pernah mengirim data musuh di area gelap ke browser.
+
+### 17.2 Pathfinding & Tabrakan Unit
+
+- **Hard collision** untuk bangunan, rintangan alam (pohon, batu, air dalam), dan batas peta.
+- **Soft collision** antarunit pasukan/pekerja: saling mendorong pelan agar tidak tersangkut di jembatan sempit atau saling mengunci di depan gudang.
+- **Formasi & arah hadap**: saat sekelompok pasukan diperintahkan ke satu titik, unit jarak dekat berdiri di baris depan; pemanah/artileri di baris belakang.
+
+### 17.3 Reconnect, AFK, dan Desync
+
+- **Jendela reconnect 60–120 detik**: pemain yang terputus tidak langsung dinyatakan kalah; beri waktu refresh halaman dan masuk kembali ke pertandingan yang sama.
+- **Disconnect permanen dalam tim (2v2/3v3)**: tentukan aturan pembagian sumber daya dan pasukan ke rekan tersisa, serta aturan surrender/kompensasi tim.
+
+### 17.4 Proyektil, Jarak Tembak, dan Dataran Tinggi
+
+- **Hitscan vs proyektil fisik**: peluru senapan langsung mengenai target; panah, meriam, dan batu ketapel melengkung di udara dan bisa meleset jika target bergerak cepat.
+- **High ground advantage**: unit di dataran tinggi mendapat jarak pandang lebih luas dan peluang meleset lebih kecil saat menembak ke bawah.
+
+### 17.5 Matchmaking, Lobby, dan Skirmish AI
+
+- **Mode lawan Bot/AI wajib tersedia** dengan pilihan Easy/Medium/Hard agar pemain baru tetap bisa bermain saat lobi online sepi.
+- **Rating ELO/MMR** untuk pertandingan online.
+- **Bot filler**: pembuat lobi FFA/tim besar dapat mengisi slot kosong dengan Bot AI agar pertandingan cepat dimulai.
+
+## 18. Membangun dengan Banyak Worker (Target)
+
+- **Menu bangunan tetap muncul** selama seluruh unit yang dipilih bertipe Worker (misalnya 3–5 Worker lewat drag-box). Semua Worker terpilih berjalan ke blueprint dan bekerja bersamaan.
+- **Build speed scaling**: Worker pertama memberi kecepatan penuh (100%); Worker kedua, ketiga, dan seterusnya tetap mempercepat tetapi dengan **diminishing returns** agar pembangunan tidak terlalu instan. Ini penting untuk Temple/Wonder.
+- **Pengecualian campuran**: jika pilihan tercampur Worker dan pasukan militer (Warrior/Scout), prioritas diberikan ke unit militer sehingga ikon bangunan tidak muncul sampai pilihan hanya berisi Worker.
+- **Catatan implementasi Tahap 5**: menu bangunan di panel baru tampil untuk satu Worker; beberapa Worker sudah bisa mempercepat pembangunan, tetapi panel untuk multi-seleksi Worker dan diminishing returns belum diterapkan.
+
+## 19. Seleksi Banyak Bangunan Sejenis (Target)
+
+- **Ctrl + klik kiri atau klik ganda** pada bangunan memilih semua bangunan sejenis yang terlihat di layar. Menu produksi tetap tampil seperti satu bangunan.
+- **Pembagian antrean otomatis**: setiap unit yang diminta dibagi merata ke bangunan yang **antreannya paling kosong (load balancing)**. Contoh: 4 barak dipilih lalu Shift + klik kiri menambah 5 pasukan → barak pertama mendapat 2, tiga barak lain masing-masing 1.
+- **Rally point serentak**: klik kanan titik di peta saat beberapa barak sejenis terpilih mengubah rally point semua barak itu sekaligus.
+- **Control Group**: setelah menyeleksi beberapa barak, Ctrl + angka menyimpannya agar bisa dipanggil tanpa menggeser kamera.
+- **Bangunan berbeda jenis**: antrean tidak digabung; gunakan Tab untuk berpindah tab antarjenis bangunan yang terpilih.
+- **Catatan implementasi Tahap 5**: Ctrl + klik/klik ganda dan pembagian antrean sudah ada dengan pembagian round-robin; load balancing berbasis antrean terpendek, rally point serentak, Control Group, dan Tab antarjenis belum diterapkan.
+
+## 20. Control Groups & Pintasan Grup Global (Target)
+
+- **Ctrl + angka 1–9/0**: menyimpan unit/bangunan terpilih ke grup.
+- **Tekan angka 1–9/0**: memilih kembali grup tanpa menggeser kamera; tekan dua kali cepat untuk memindahkan kamera ke grup.
+- **Pintasan global bawaan**: F2 seluruh pasukan darat, F3 seluruh armada kapal, F4 seluruh pesawat/balon, F5 seluruh Scout/Pathfinder, `~` satu Worker menganggur, Ctrl + `~` seluruh Worker menganggur.
+- **Catatan implementasi Tahap 5**: Control Group belum diterapkan. Saat ini angka 1–3 dipakai sebagai pintasan tombol aksi panel; penerapan Control Group memerlukan pemetaan ulang pintasan tersebut.
+
+## 21. Ping Peta / Map Ping (Target)
+
+- **Ping perhatian**: Ctrl + klik kiri atau tombol ikon ping → lingkaran berdenyut kuning/hijau untuk memberi tahu rekan "lihat ke sini", "ada tambang besi kosong", atau "kirim bantuan".
+- **Ping serang/bahaya**: Ctrl + klik kanan atau Alt + klik → tanda merah/ikon pedang untuk "serang markas musuh" atau "markas diserang".
+- **Efek ke rekan tim**: animasi ripple/panah di peta utama 3–5 detik, kilatan ripple di minimap, efek suara, dan Spacebar dapat melompatkan kamera ke ping terbaru.
+- **Anti-spam**: batasi 3–5 ping per 10 detik; setelah itu tombol ping terkunci sementara (cooldown). Sediakan opsi mute ping per rekan tim lewat panel pemain (F1).
+- **Catatan implementasi Tahap 5**: ping peta dan sistem audio multiplayer belum diterapkan.
