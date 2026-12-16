@@ -101,6 +101,92 @@ Target desain untuk era setelah Zaman Batu. Aturan ini berlaku untuk semua pemai
 - Laju menambang batu sekitar **1,0–1,2 per detik**, lebih lambat daripada menebang pohon pada **1,2–1,6 per detik**. Karena itu pemain umumnya tetap mengutamakan pohon dan baru menambang batu saat hutan di sekitar markas sudah habis.
 - Pada Zaman Batu, Stonecutter tetap berfungsi untuk riset penguat senjata dan membuka Slinger, bukan sebagai tempat menyimpan hasil tambang batu.
 
+## Pintasan Shift, Ctrl, dan Klik Kanan untuk Produksi dan Bangunan
+
+Target desain untuk pintasan antrean produksi, mengikuti perilaku War Selection.
+
+### Antrean produksi unit
+
+- **Klik kiri biasa** pada ikon unit di menu bangunan: memasukkan **1 unit** ke antrean.
+- **Shift + klik kiri**, atau **klik kanan biasa**: memasukkan **5 unit** sekaligus ke antrean.
+- **Ctrl + klik kanan**: memasukkan **25 unit** sekaligus (5 × 5). Catatan komunitas: pintasan 25 unit sempat dibatasi pada beberapa pembaruan.
+- **Klik kiri pada ikon unit di antrean**: membatalkan 1 unit terakhir dari antrean jenis tersebut.
+- **Klik kanan atau Ctrl + klik kiri pada antrean**: membatalkan seluruh antrean jenis unit tersebut sekaligus, kecuali unit yang sedang diproses pelatihannya.
+
+### Antrean bangunan dan seleksi bangunan
+
+- **Shift + klik kiri** saat mode bangun: menempatkan beberapa kerangka bangunan (blueprint/fondasi) berturut-turut tanpa perlu mengklik ulang ikon bangunan, misalnya untuk membangun banyak Hut sekaligus.
+- **Ctrl + klik kiri atau klik ganda** pada bangunan: memilih semua bangunan sejenis yang terlihat di layar. Perintah antrean Shift + klik kiri atau klik kanan otomatis terbagi ke seluruh bangunan terpilih.
+
+## Antrean Perintah Unit (Command Queue / Waypoint Queue)
+
+Target desain untuk antrean perintah berurutan dengan Shift:
+
+1. Pilih unit atau Worker, lalu berikan perintah pertama dengan **klik kanan biasa**.
+2. Tahan **Shift** dan berikan perintah berikutnya dengan klik kanan pada tujuan kedua, ketiga, dan seterusnya.
+3. Lepas Shift. Unit menyelesaikan perintah pertama sampai tuntas, lalu otomatis melanjutkan perintah berikutnya sesuai urutan.
+
+Contoh penggunaan:
+
+- **Worker**: menahan Shift saat menempatkan beberapa kerangka bangunan agar Worker membangunnya berurutan; membangun Warehouse lalu Shift + klik kanan pohon di dekatnya agar langsung menebang setelah bangunan selesai; Shift + klik kanan beberapa hewan buruan agar berpindah target setelah sumber pertama habis.
+- **Scout dan pasukan**: Shift + klik kanan beberapa titik untuk rute patroli atau eksplorasi; Shift + klik kanan beberapa bangunan musuh untuk menyerang target satu per satu.
+
+Membatalkan antrean: lakukan klik kanan biasa tanpa Shift di titik mana saja; seluruh antrean perintah sebelumnya dihapus dan unit menjalankan perintah baru.
+
+## Batas Wilayah (Territory), Menara, dan Garrison
+
+Target desain untuk sistem wilayah dan menara:
+
+- Setiap bangunan milik pemain, terutama bangunan pusat (Altar, Elder's House, Town Hall), menara pertahanan, dan gudang, memancarkan lingkaran pengaruh yang membentuk garis batas wilayah.
+- Tahan tombol **Alt** untuk menampilkan garis batas dan warna wilayah milik sendiri maupun musuh.
+- Riset **Mapping** di Elder's House (Zaman Perunggu) membuat seluruh area di dalam batas wilayah terbuka terang secara permanen tanpa tertutup Fog of War. Pemain musuh yang sudah meneliti Mapping juga dapat melihat garis batas wilayahmu, sehingga posisi markas bisa terbaca.
+- Membangun menara atau gudang baru di tepi teritori mendorong garis batas maju. Jika wilayah kedua pemain berdempetan, garis perbatasan saling menekan sesuai kekuatan pengaruh bangunan masing-masing.
+- Menara memiliki kursi garrison untuk Worker atau infanteri (1 kursi per unit) sebagai perlindungan dan tambahan daya tembak. Unit hanya bisa masuk bila HP menara masih 100% penuh. Jika HP menara sudah berkurang, klik kanan Worker pada menara akan memerintahkan perbaikan (repair) di luar menara.
+- Menara memiliki jarak pandang jauh dan memperluas wilayah, sehingga cocok ditempatkan di pos terdepan atau dekat tambang besi.
+- Evolusi menara:
+  - **Zaman Batu**: Bulwark, menara kayu dasar.
+  - **Zaman Logam dan Abad Pertengahan**: Guardian Tower; pada Abad Pertengahan dapat di-upgrade menjadi Cannon Tower.
+  - **Revolusi Industri**: Machine Gun Tower, Artillery Tower (khusus Turki), Sea Fort (khusus Inggris), serta variasi pengintaian seperti Aerostat/Radar Station dengan jarak pandang udara sangat luas.
+
+## Tim, Free-For-All, dan Diplomasi (F1)
+
+Target desain untuk sistem tim dan diplomasi:
+
+- Tekan **F1** saat bermain untuk membuka panel diplomasi yang berisi informasi pemain dan peta besar.
+- **Team Match**:
+  - Aliansi permanen dan terkunci sejak awal (mendukung squad/mabar hingga 4 orang dalam pertandingan besar hingga 15v15).
+  - Berbagi penglihatan peta (shared vision) penuh sejak detik pertama.
+  - **Tribute** sumber daya (Makanan, Kayu, Besi) ke rekan setim dapat dilakukan kapan saja melalui panel F1.
+  - Menang dengan menghancurkan semua bangunan pusat tim lawan, atau bertahan selama 25 menit setelah salah satu anggota tim menyelesaikan Wonder.
+- **Free-For-All (FFA)**:
+  - Semua pemain berstatus musuh; tidak ada aliansi resmi dan kabut perang (Fog of War) tetap tertutup.
+  - Pada FFA publik, pengiriman sumber daya dan aliansi resmi dinonaktifkan.
+  - Menang dengan menjadi pemain terakhir yang bertahan, atau bertahan 25 menit setelah membangun Wonder sendiri.
+- Obrolan tim menyediakan **Allies Chat** (hanya rekan setim) dan **All Chat** (semua pemain di lobi).
+- Pada Custom Lobby, pembuat lobi dapat mengaktifkan **Diplomasi Dinamis** agar pemain FFA dapat mengajukan perdamaian (peace), bersekutu (ally), atau menyatakan perang di tengah permainan.
+
+## Armor, Tipe Damage, Friendly Fire, dan Stance
+
+Target desain untuk pertempuran lanjutan:
+
+### Armor dan tipe damage
+
+- Unit dan bangunan memiliki Armor yang berbeda terhadap tipe serangan: **Melee**, **Piercing**, **Bullet**, serta **Explosion/Siege**.
+- Unit lapis baja dan tank memiliki armor tinggi terhadap peluru biasa; misalnya tembakan Soldier atau Machine Gunner hanya mengurangi sekitar 1 damage per peluru pada tank.
+- Untuk menghancurkan tank atau bangunan tebal diperlukan senjata anti-armor seperti Grenade Launcher, Anti-Tank Rifle, Howitzer, Tank Destroyer, atau bom bunuh diri Chinese Soldier.
+
+### Friendly Fire
+
+- Senjata ledakan area seperti Catapult, Trebuchet, Mortar, Howitzer, Death's Scythe (Rusia), serta Rocket Launcher/Katyusha berisiko melukai atau membunuh pasukan sendiri.
+- Unit dengan splash damage tinggi umumnya menghindari menembak otomatis ke target yang terlalu dekat dengan pasukan kawan; pemain dapat mengarahkan target secara manual dengan Attack Ground atau klik kanan musuh di barisan belakang.
+
+### Stance pasukan
+
+- **Aggressive (default)**: otomatis menembak dan mengejar musuh yang masuk jarak pandang sampai musuh mati atau lari terlalu jauh.
+- **Defensive / Guard**: menyerang musuh yang mendekat, mengejar dalam jarak pendek, lalu kembali ke posisi penjagaan awal.
+- **Hold Position / Stand Ground**: tidak bergerak dari titik berdiri dan hanya menembak musuh yang masuk jarak tembak.
+- **Passive / Hold Fire**: tidak menembak atau mengejar musuh meskipun diserang, kecuali mendapat perintah serang manual.
+
 ## Satwa, perburuan, dan peternakan
 
 Target desain berdasarkan arahan pengguna. Pada Zaman Batu, laju pengumpulan daging per Worker adalah **1,45 kali** laju pemetikan beri. Pengali ini berlaku pada kecepatan pengumpulan, bukan jumlah pangan yang tersedia.
@@ -171,9 +257,10 @@ Untuk memproduksi unit di [War Selection](https://www.google.com/search?kgmid=%2
 Berikut langkah-langkah lengkap dan pintasan cepatnya:
 1. Pilih bangunan produksi dengan melakukan klik kiri pada bangunan tersebut (misalnya Altar untuk pekerja atau Fight Pit untuk pasukan tempur). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2231985968), [2](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection)]
 2. Atur titik kumpul (Rally Point) dengan melakukan klik kanan pada lokasi tujuan di peta (seperti pohon, semak beri, atau titik berkumpul pasukan) agar unit yang baru jadi langsung berjalan ke sana. [[1](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection)]
-3. Masukkan unit ke antrean produksi dengan melakukan klik kiri pada ikon unit di panel bawah untuk melatih 1 unit, atau klik kanan (bisa juga tahan tombol Ctrl) untuk langsung mengantrekan 5 unit sekaligus. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2231985968), [2](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection), [3](https://www.reddit.com/r/WarSelection/comments/fdenrl/if_youre_intrested_in_how_to_have_a_great_start_i/)]
+3. Masukkan unit ke antrean produksi dengan klik kiri pada ikon unit di panel bawah untuk melatih 1 unit. Shift + klik kiri atau klik kanan biasa mengantrekan 5 unit sekaligus, sedangkan Ctrl + klik kanan mengantrekan 25 unit (5 × 5). Catatan komunitas menyebut pintasan 25 unit sempat dibatasi pada beberapa pembaruan. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2231985968), [2](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection), [3](https://www.reddit.com/r/WarSelection/comments/fdenrl/if_youre_intrested_in_how_to_have_a_great_start_i/)]
 4. Pastikan sumber daya dan populasi mencukupi karena produksi unit akan otomatis tertahan jika stok makanan/kayu habis atau kapasitas populasi dari rumah (Hut) sudah penuh. [[1](https://war-selection.fandom.com/wiki/Beginner_lvl-up_Guide_(Stone_Age\))]
-5. Kelola banyak bangunan sekaligus dengan melakukan double-click (klik ganda) pada satu bangunan untuk menyeleksi seluruh bangunan sejenis di layar, sehingga antrean produksi terbagi rata dan lebih cepat selesai.
+5. Kelola banyak bangunan sekaligus dengan melakukan double-click (klik ganda) atau Ctrl + klik kiri pada satu bangunan untuk menyeleksi seluruh bangunan sejenis di layar, sehingga antrean produksi terbagi rata dan lebih cepat selesai.
+6. Klik kiri pada ikon unit yang sedang berada di antrean membatalkan 1 unit terakhir. Klik kanan atau Ctrl + klik kiri pada antrean membatalkan seluruh antrean jenis unit tersebut, kecuali unit yang sedang dilatih.
 
 ## 2. Memilih Unit
 
