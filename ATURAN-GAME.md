@@ -1,0 +1,640 @@
+# Aturan desain — Awal pertandingan dan jalur peradaban
+
+Acuan pengembangan Civilizations Frontier dari arahan pengguna. Berlaku untuk semua pemain, termasuk AI. Dokumen ini menetapkan target desain. Tahap 2.5 menerapkan pembukaan Zaman Batu. Lihat [cakupan tahap](TAHAP-2.5.md) untuk batas implementasi.
+
+## Detik nol — Zaman Batu
+
+Semua pemain memulai dengan modal, kemampuan, teknologi dan komposisi yang sama. Tidak ada negara pilihan, bonus faksi, atau riset yang aktif maupun selesai.
+
+- 1 Altar sebagai pusat sementara. Jika hancur, pemiliknya langsung kalah. Aksinya terbatas pada melatih Worker dan Scout serta meneliti Fur Shoes.
+- 1 Bulwark sebagai menara pertahanan kayu dasar untuk melindungi markas dari hewan buas dan pengintai lawan.
+- 10 Worker aktif. Sejak awal, 5 otomatis menebang pohon untuk bahan bangunan dan 5 memetik beri untuk pangan.
+- 1 Scout yang dapat langsung diperintah untuk menjelajah. Tidak ada prajurit awal.
+- Biasanya 2 Worker tambahan sudah mengantre di Altar. Keduanya belum menjadi unit aktif.
+- Stok awal kecil dan cukup untuk mengantrekan pekerja pertama. Pohon dan semak beri tersedia dekat setiap Altar.
+- Kapasitas awal sekitar 12–13. Hut menambah 3 tempat populasi.
+
+Nilai uji Tahap 2.5 menggunakan 13 tempat dengan reservasi sejak pesanan dibuat. Stok awal 140 pangan dan 80 kayu menghasilkan saldo 70 pangan dan 80 kayu setelah pemesanan dua Worker. [Parameter keseimbangan](README.md) masih bisa disesuaikan.
+
+## Teknologi Zaman Batu
+
+Riset dimulai dari nol dan mensyaratkan bangunan terkait.
+
+| Bangunan | Riset dan manfaat |
+| --- | --- |
+| Altar | Fur Shoes meningkatkan kecepatan jalan Worker |
+| Warehouse | Berry Comb mempercepat panen beri. Firewood Ropes mempercepat pengumpulan kayu |
+| Fight Pit | Mace membuka pasukan gada. Leather Shoes mempercepat Warrior. Leather Sling meningkatkan akurasi Slinger |
+| Stonecutter | Bone Armor, Strength Training dan Wicker Sling meningkatkan kemampuan tempur dan pertahanan |
+
+### Pelatihan di Fight Pit — Zaman Batu
+
+Fight Pit yang selesai dibangun hanya dapat melatih tiga jenis unit berikut. Biaya dan populasi dihitung per unit.
+
+| Unit | Peran | Pangan | Kayu (Building Materials) | Populasi | Syarat tambahan |
+| --- | --- | ---: | ---: | ---: | --- |
+| Warrior | Petarung jarak dekat dasar | 45 | 0 | 1 | Tidak ada |
+| Slinger | Pelempar batu jarak jauh | 50 | 0 | 1 | Stonecutter selesai dibangun |
+| Maceman | Petarung berat dengan daya serang dan pertahanan lebih tinggi dari Warrior | 50 | 30 | 1 | Riset Mace selesai di Fight Pit |
+
+Riset Mace membutuhkan 100 kayu. Biaya riset terpisah dari biaya pelatihan setiap Maceman.
+
+## Pilihan dalam pertandingan
+
+1. Zaman Batu dimulai tanpa pemilihan faksi di lobi.
+2. Menjelang Zaman Perunggu, riset budaya Eropa atau Asia di Temple.
+3. Akhir Zaman Besi menuju Abad Pertengahan Awal, pilih wilayah Barat atau Timur dari benua yang telah dipilih.
+4. Akhir Abad Pertengahan Akhir menuju Revolusi Industri, pilih negara yang telah terbuka melalui jalur tersebut, misalnya Turki, China atau Rusia, atau pilih Abstract Country.
+
+Pengaturan akun hanya boleh menyimpan urutan preferensi riset atau pilihan otomatis. Keputusan baru berlaku saat era terkait tercapai di dalam pertandingan.
+
+## Satwa, perburuan, dan peternakan
+
+Target desain berdasarkan arahan pengguna. Pada Zaman Batu, laju pengumpulan daging per Worker adalah **1,45 kali** laju pemetikan beri. Pengali ini berlaku pada kecepatan pengumpulan, bukan jumlah pangan yang tersedia.
+
+### Hewan penghasil pangan
+
+| Hewan | Pangan | Perilaku |
+| --- | ---: | --- |
+| Unggas ternak | 750 per kelompok | Mendukung perkembangbiakan otomatis dan tetap dekat peternakan. |
+| Sapi | 800 per ekor | Menjauh ketika diserang. |
+| Rusa | 400 per ekor | Berlari cepat ketika didekati, dapat digiring ke arah pekerja atau Altar, dan tumbang dalam satu pukulan. |
+| Babi hutan | 400 per ekor | Defensif. Membalas dan mengejar saat diprovokasi. |
+| Mammoth | 1.600 per ekor | Defensif, dengan daya tahan dan pelindung tinggi. Semua yang masih hidup mati otomatis ketika waktu pertandingan mencapai **12:00**, terlepas dari waktu kemunculan. |
+| Buaya | 150 per ekor | Agresif di rawa dan tepian dangkal. Menyerang pekerja di tepi air serta perahu nelayan yang mendekat. Risiko tinggi dibanding hasil pangan. |
+
+Perkiraan untuk uji keseimbangan Zaman Batu adalah setidaknya 3 Worker untuk sapi, sekitar 4 untuk babi hutan dengan rotasi pekerja yang terluka, dan sekitar 13 untuk Mammoth atau bantuan Bulwark. Angka ini merupakan panduan strategi, bukan syarat jumlah unit untuk memulai perburuan.
+
+### Predator tanpa hasil pangan dan satwa dekoratif
+
+- Harimau dan beruang memberi 0 pangan. Keduanya menjaga wilayah seperti jalur ekspansi, tambang besi, dan sumber batu.
+- Burung terbang sebagai dekorasi. Burung tidak dapat dibunuh atau dipanen.
+
+### Pemicu dan batas pengejaran
+
+- Harimau, beruang, dan buaya menyerang otomatis jika target yang sesuai memasuki jangkauan agresi atau menyerang mereka lebih dahulu. Target darat mencakup Worker dan Scout. Predator tidak memulai serbuan acak ke markas dari jauh.
+- Babi hutan dan Mammoth bereaksi ketika diserang lebih dahulu atau terjadi kontak sangat dekat saat berburu. Melintas biasa tidak memicu serangan.
+- Hewan yang mengejar terikat pada wilayah asal. Ketika target lolos melewati batas pengejaran, hewan berhenti mengejar dan kembali ke titik asal. Dalam batas ini pemain dapat memancing hewan menuju Bulwark atau kelompok pekerja.
+- Unit dan bangunan dengan serangan area yang dapat mengenai kawan hanya menyerang satwa liar atas perintah manual.
+
+Parameter yang belum ditentukan meliputi radius agresi, ambang kontak dekat, batas pengejaran tiap spesies, dan apakah Mammoth yang mati otomatis masih bisa dipanen.
+
+## Perairan dan penyeberangan
+
+Target desain dari arahan pengguna. Tidak ada bangunan jembatan yang bisa dibuat atau dihancurkan. Tahap 2.5 mengganti tiga jembatan kayu dari Tahap 2 dengan lintasan air dangkal pada peta, minimap dan sistem navigasi.
+
+- Tanah genting dapat menghubungkan daratan secara alami. Worker dan pasukan darat dapat berjalan langsung melalui air dangkal yang ditandai warna lebih terang.
+- Air dalam menghalangi pergerakan darat biasa. Penyeberangan memerlukan kapal pengangkut dari dermaga seperti Transport Boat, Galleon, atau Steam Boat.
+- Pengecualian mengikuti negara dan era, misalnya unit amfibi Steam Debarquer milik Turki serta pesawat dan penerjun payung pada era industri.
+
+### Titik sumber daya ikan
+
+Klasifikasi berdasarkan ukuran deposit, bukan spesies. Stok dihitung per titik.
+
+| Deposit | Habitat | Stok pangan | Pemanen |
+| --- | --- | --- | --- |
+| Fish – Small | Tepi pantai atau air dangkal | 500 | Worker dari tepian sejak Zaman Batu tanpa dermaga, atau kapal nelayan |
+| Fish – Large | Air lebih dalam di danau atau laut | Lebih dari deposit kecil, angka pasti belum ditentukan | Hanya kapal nelayan dari dermaga, seperti Fishing Boat, Fisher, atau Trawler |
+
+## Pertahanan berdasarkan era
+
+- Zaman Batu — Wall dan Palisade masih terkunci. Bulwark tersedia sejak awal. Hut dapat disusun sebagai penghalang sementara.
+- Zaman Perunggu dan Besi — Jalur Eropa dan Asia membuka Palisade kayu murah sejak memasuki Perunggu. Pagar dapat menutup jalur sempit. Setelah deretan pagar selesai, pilih satu segmen dan tingkatkan menjadi Gate yang dibuka atau ditutup manual. Perubahan ini gratis untuk Asia. Biaya Eropa belum ditentukan. Dalam simulasi, serangan jarak jauh dapat melintasi pagar kayu dan Ram dari Zaman Besi cepat merusaknya.
+- Abad Pertengahan Awal — Stone Wall dapat dibangun langsung atau ditingkatkan dari Palisade yang ada. Tampilan dan ketahanan mengikuti Eropa Barat, Eropa Timur, Asia Barat, atau Asia Timur. Eropa Barat memiliki tembok dan menara terkuat.
+- Revolusi Industri I dan II — Pertahanan mencakup Bunker atau Pillbox, Artillery Tower khusus Turki, dan Sea Fort khusus Inggris.
+
+Hut dapat menutup jalur di Tahap 2.5. Ketika gerbang tersedia pada era selanjutnya, perbarui navigasi setiap kali statusnya berubah.
+
+---
+
+## Referensi Mekanik War Selection (Catatan Riset)
+
+> Bagian ini adalah catatan referensi mekanik War Selection yang dikumpulkan sebagai acuan. Aturan desain proyek Civilizations Frontier tetap mengikuti bagian atas dokumen ini bila ada perbedaan.
+
+## 1. Memproduksi Unit
+
+Untuk memproduksi unit di [War Selection](https://www.google.com/search?kgmid=%2Fg%2F11fkd4hcp_&q=bagaimana+cara+memproduksi+unit%3F+war+selection), klik bangunan produksinya (seperti Altar atau Fight Pit), lalu klik ikon unit yang ingin dibuat untuk memasukkannya ke dalam antrean pelatihan. [[1](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection)]
+
+Berikut langkah-langkah lengkap dan pintasan cepatnya:
+1. Pilih bangunan produksi dengan melakukan klik kiri pada bangunan tersebut (misalnya Altar untuk pekerja atau Fight Pit untuk pasukan tempur). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2231985968), [2](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection)]
+2. Atur titik kumpul (Rally Point) dengan melakukan klik kanan pada lokasi tujuan di peta (seperti pohon, semak beri, atau titik berkumpul pasukan) agar unit yang baru jadi langsung berjalan ke sana. [[1](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection)]
+3. Masukkan unit ke antrean produksi dengan melakukan klik kiri pada ikon unit di panel bawah untuk melatih 1 unit, atau klik kanan (bisa juga tahan tombol Ctrl) untuk langsung mengantrekan 5 unit sekaligus. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2231985968), [2](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection), [3](https://www.reddit.com/r/WarSelection/comments/fdenrl/if_youre_intrested_in_how_to_have_a_great_start_i/)]
+4. Pastikan sumber daya dan populasi mencukupi karena produksi unit akan otomatis tertahan jika stok makanan/kayu habis atau kapasitas populasi dari rumah (Hut) sudah penuh. [[1](https://war-selection.fandom.com/wiki/Beginner_lvl-up_Guide_(Stone_Age\))]
+5. Kelola banyak bangunan sekaligus dengan melakukan double-click (klik ganda) pada satu bangunan untuk menyeleksi seluruh bangunan sejenis di layar, sehingga antrean produksi terbagi rata dan lebih cepat selesai.
+
+## 2. Memilih Unit
+
+Di game War Selection, kamu bisa memilih unit dengan mengklik langsung unit tersebut, menyeret kotak seleksi (drag-box), atau memakai pintasan keyboard maupun klik ganda untuk memilih banyak unit sekaligus.
+
+Berikut cara lengkap memilih unit di War Selection:
+1. Pilih satu unit: Klik kiri tepat pada unit yang ingin kamu kendalikan.
+2. Pilih banyak unit sekaligus (Box Selection): Tahan klik kiri di area kosong pada peta, seret mouse hingga membentuk kotak yang melingkupi pasukanmu, lalu lepas. (Catatan: Jika di dalam kotak terdapat pekerja dan pasukan tempur sekaligus, game akan memprioritaskan pasukan tempur).
+3. Pilih semua unit sejenis di layar: Lakukan klik ganda (double-click) pada satu unit (atau tekan Ctrl + klik kiri) untuk otomatis memilih seluruh unit bertipe sama yang terlihat di kamera.
+4. Tambah atau kurangi unit dari pilihan: Tahan tombol Shift, lalu klik unit tambahan untuk memasukkannya ke dalam grup pilihanmu, atau klik unit yang sudah terpilih untuk mengeluarkannya.
+5. Gunakan pintasan pekerja menganggur (Idle Worker): Tekan tombol titik (.) atau koma (,) (bisa juga klik ikon pekerja menganggur di sudut layar) untuk langsung memilih dan mengarahkan kamera ke pekerja yang sedang diam.
+6. Simpan ke grup nomor (Control Groups): Setelah memilih sekumpulan unit, tekan Ctrl + Angka (1–9) untuk menyimpannya, lalu tekan Angka (1–9) kapan saja untuk langsung memilih kembali pasukan tersebut.
+
+## 3. Cara Mendapatkan Makanan (Food) di Awal Permainan (Stone Age)
+
+Di awal permainan (Zaman Batu / Stone Age), kamu belum bisa membuat ladang (Farm) atau peternakan, jadi semua makanan (Food) dikumpulkan dari sumber daya alam memakai Worker (pekerja) dengan menyetorkannya ke Altar atau Warehouse (Gudang). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=1916898909), [2](https://war-selection.fandom.com/wiki/Worker_(Stone_Age\)), [3](https://www.youtube.com/shorts/e7bmJmUyJVk)]
+
+Berikut adalah 3 sumber makanan di awal permainan beserta kecepatan panen pekerja Zaman Batu (diurutkan dari yang paling lambat ke paling cepat): [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2418569014), [2](https://war-selection.fandom.com/wiki/Worker_(Stone_Age\))]
+
+1. **Semak Beri (Berry Bushes) — Sumber Paling Dasar**
+- Kecepatan panen: 1,1 makanan/detik (naik menjadi 1,3 jika meriset Berry Comb di Warehouse).
+- Cara kerja: Di detik pertama game dimulai, 5 pekerja awalmu sudah otomatis memetik semak beri di sebelah Altar. Ini sumber paling aman karena berada tepat di sebelah markas. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2418569014), [2](https://war-selection.fandom.com/wiki/Worker_(Stone_Age\)), [3](https://www.youtube.com/watch?v=8Kd731loWzs&vl=en&t=942)]
+
+2. **Berburu Hewan (Hunting Meat) — Jauh Lebih Cepat**
+- Kecepatan panen: 1,5 makanan/detik (45% lebih cepat dibanding memetik beri).
+- Cara kerja: Pilih 3–5 pekerja lalu klik kanan pada [Sapi](https://www.google.com/search?kgmid=%2Fg%2F1q6jfqkv7&q=bagaimana+cara+memproduksi+food+dari+awal+permainan%3F+sapi) (800 daging), Rusa (400 daging), atau Babi Hutan (400 daging) di sekitar peta. Setelah hewan mati, pekerja akan memotong daging dan mengantarkannya ke Altar atau Warehouse. [[1](https://war-selection.fandom.com/wiki/Worker_(Stone_Age\))]
+
+3. **Memancing Ikan di Tepi Pantai (Small Fish Deposits) — Paling Cepat**
+- Kecepatan panen: 1,8 makanan/detik (sumber makanan darat tercepat di Zaman Batu).
+- Cara kerja: Jika markasmu dekat dengan air, arahkan pekerja untuk klik kanan pada titik kumpulan Ikan Kecil (Fish - Small) yang menempel di tepi pantai/air dangkal (berisi 500 makanan). (Hindari area rawa karena biasanya dijaga Buaya). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2418569014), [2](https://war-selection.fandom.com/wiki/Worker_(Stone_Age\)), [3](https://war-selection.fandom.com/wiki/Beginner_lvl-up_Guide_(Stone_Age\))]
+
+## 4. Jenis Sumber Daya Utama
+
+Di game War Selection, hanya ada 3 jenis sumber daya (resources) utama dari awal sampai akhir permainan:
+
+1. **Makanan (Food)**
+- Kegunaan: Dipakai untuk melatih hampir semua unit manusia (pekerja, infanteri, kavaleri) dan melakukan beberapa riset.
+- Cara mendapatkan:
+  - Zaman Batu: Memetik semak beri, berburu hewan darat, dan memancing ikan di tepi air dangkal.
+  - Zaman Logam & Abad Pertengahan: Membangun ladang gandum (Farm untuk Eropa), peternakan unggas (Poultry Yard untuk Asia), dan memakai kapal nelayan di laut.
+  - Era Industri: Memakai traktor dan kapal pukat (Trawler), atau membangun sawah padi (Rice Farm khusus China).
+
+2. **Bahan Bangunan / Kayu (Building Materials)**
+- Kegunaan: Dipakai untuk mendirikan hampir semua bangunan, membuat tembok/menara, membangun kapal, serta melatih pasukan berbahan kayu (seperti pemanah dan senjata pengepung).
+- Cara mendapatkan: Ditebang oleh pekerja dari pohon di seluruh peta sejak detik pertama permainan dimulai, dan bisa dipercepat lewat bangunan penggergajian kayu (Sawmill) di era yang lebih maju.
+
+3. **Logam / Besi (Metal / Iron)**
+- Kegunaan: Sumber daya paling langka dan krusial untuk melatih pasukan elit, kavaleri lapis baja, meriam artileri, kendaraan tempur, tank, dan pesawat.
+- Cara mendapatkan: Baru bisa ditambang setelah naik ke Bronze Age menggunakan pekerja pada titik deposit logam (Metal Deposits) di peta atau dengan membangun tambang khusus (Iron Mine / Mine), lalu disetorkan ke gudang atau bangunan pusat. (Catatan: Negara China di era industri tidak memiliki tambang besi dan menggantinya dengan sistem ekonomi berbeda).
+
+## 5. Tambang Batu (Stone Deposit)
+
+1. **Tambang Batu (Stone Deposit) = Sumber Bahan Bangunan**
+- Menghasilkan Building Materials: Saat pekerja menambang bongkahan batu besar (Stone Deposit) di peta, hasil yang masuk ke stokmu adalah Building Materials (ikon kayu/papan)—sumber daya yang persis sama dengan hasil menebang pohon.
+- Kandungan sangat besar: Satu bongkahan batu di peta menyimpan sekitar 10.000 Building Materials, jauh lebih banyak daripada satu pohon biasa sehingga pekerja tidak perlu sering berpindah tempat.
+- Kebutuhan Stonecutter: Di Zaman Batu (Stone Age), kamu tetap bisa mendirikan bangunan bernama Stonecutter (Pemotong Batu), tetapi bangunan ini murni berfungsi untuk riset penguat senjata dan membuka pasukan Slinger—bukan untuk menyimpan sumber daya batu tersendiri. [[1](https://war-selection.fandom.com/wiki/Category:Stone_Age), [2](https://war-selection.fandom.com/wiki/Stone)]
+
+## 6. Bangunan Zaman Batu dan Jalur Upgrade
+
+Dari 7 bangunan yang ada di Zaman Batu (Stone Age) di War Selection, hanya 4 bangunan yang bisa di-upgrade (berevolusi) saat masuk ke Bronze Age, sementara 3 bangunan sisanya tidak bisa di-upgrade atau hancur otomatis. [[1](https://war-selection.fandom.com/wiki/Category:Stone_Age), [2](https://war-selection.fandom.com/wiki/Altar)]
+
+### 6.1 Bangunan Zaman Batu yang Bisa Di-upgrade (Ke Bronze Age)
+- **Temple -> Elder's House (Europe atau Asia)**: Ini adalah proses naik zaman. Setelah selesai, Elder's House menjadi bangunan pusat utamamu untuk melatih pekerja zaman perunggu dan melakukan riset era selanjutnya.
+- **Fight Pit -> Barracks (Europe atau Asia)**: Bangunan barak batu ini berevolusi menjadi barak modern era logam untuk melatih pasukan tombak, pedang, maupun pemanah sesuai jalur benuamu.
+- **Stonecutter -> Forge / Smithy (Europe atau Asia)**: Tempat riset senjata batu ini ditingkatkan menjadi bengkel pandai besi untuk membuka riset senjata dan armor logam.
+- **Warehouse -> Warehouse (Bronze Age)**: Gudang penyimpanan awal ini dapat ditingkatkan untuk menambah ketahanan bangunan (HP) dan membuka riset ekonomi pengumpulan sumber daya yang lebih cepat. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2418569014), [2](https://steamcommunity.com/sharedfiles/filedetails/?id=1916898909), [3](https://war-selection.fandom.com/wiki/Category:Stone_Age), [4](https://war-selection.fandom.com/wiki/Altar)]
+
+### 6.2 Bangunan Zaman Batu yang Tidak Di-upgrade
+- **Altar**: Bangunan awal ini hancur secara otomatis begitu proses upgrade Temple menjadi Elder's House selesai.
+- **Hut**: Tidak berevolusi menjadi rumah era baru; kamu harus membangun tipe rumah baru (House / Dwelling) di Bronze Age untuk kapasitas populasi yang lebih besar.
+- **Bulwark**: Tetap menjadi menara batu dasar tanpa jalur upgrade langsung ke menara era berikutnya. [[1](https://war-selection.fandom.com/wiki/Altar)]
+
+### 6.3 Evolusi Bangunan Lanjutan (Bronze Age -> IR2)
+
+Setelah masuk ke Bronze Age, sebagian besar bangunan tersebut bisa terus di-upgrade saat kamu naik ke Abad Pertengahan (Early & Late Middle Ages) hingga Revolusi Industri (Industrial Revolution).
+
+#### 1) Jalur Bangunan Pusat (Temple -> ...)
+- Zaman Logam (Bronze & Iron Age): Berubah menjadi Elder's House (Europe atau Asia).
+- Abad Pertengahan (Early & Late Middle Ages): Berevolusi menjadi Town Center / Palace sesuai sub-wilayah (Western Europe, Eastern Europe, Western Asia, atau Eastern Asia) untuk membuka riset dan unit abad pertengahan.
+- Revolusi Industri (IR1 & IR2): Berevolusi lagi menjadi Town Hall / Capitol milik negara pilihanmu (seperti Turki, China, Rusia, atau Abstract) sebagai pusat ekonomi modern. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2232006669), [2](https://war-selection.fandom.com/wiki/Eastern_Asia)]
+
+#### 2) Jalur Gudang (Warehouse -> ...)
+- Zaman Logam (Bronze & Iron Age): Menjadi Warehouse versi Europe atau Asia dengan riset pengumpul kayu dan besi (Metal Axe & Metal Chisel).
+- Abad Pertengahan (Middle Ages): Di-upgrade menjadi Warehouse Abad Pertengahan untuk menaikkan efisiensi setoran sumber daya (130% hingga 140% lewat riset Warehouse Shelving). (Catatan: Jalur Asia Barat punya Elephant Storage sebagai alternatif).
+- Revolusi Industri: Berubah menjadi Depot (Industrial) dengan ketahanan tinggi dan bonus penyimpanan modern. [[1](https://war-selection.fandom.com/wiki/Warehouse_Shelving), [2](https://war-selection.fandom.com/wiki/Category:Buildings), [3](https://war-selection.fandom.com/wiki/Category:Europe), [4](https://war-selection.fandom.com/wiki/Warehouse_(Europe\))]
+
+#### 3) Jalur Barak (Fight Pit -> ...)
+- Zaman Logam (Bronze & Iron Age): Berubah menjadi Barracks (Europe atau Asia).
+- Abad Pertengahan (Middle Ages): Berevolusi menjadi Barracks wilayah (Western/Eastern Europe atau Western/Eastern Asia). Khusus jalur Western Europe, bangunan ini terintegrasi dengan Fort yang bisa di-upgrade lagi menjadi Royal Barracks agar produksi pasukan jauh lebih cepat.
+- Revolusi Industri: Berubah menjadi Barracks (Industrial) untuk melatih pasukan bersenjata api modern (Soldier, Machine Gunner, Sniper, dll.). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2232006669), [2](https://war-selection.fandom.com/wiki/Category:Asia), [3](https://war-selection.fandom.com/wiki/Category:Buildings), [4](https://war-selection.fandom.com/wiki/Category:Europe)]
+
+#### 4) Jalur Bengkel Senjata (Stonecutter -> ...)
+- Zaman Logam (Bronze & Iron Age): Berubah menjadi Forge (di Eropa) atau bangunan riset militer dasar di Asia.
+- Abad Pertengahan (Middle Ages): Berevolusi menjadi Forge / Guildhall (di Eropa) atau Armory / Workshop untuk riset zirah baja serta membuka senjata pengepung.
+- Revolusi Industri: Di era modern, fungsi riset senjata dan produksi kendaraan berat berpindah menjadi Arsenal (untuk riset blueprint tank dan artileri) serta Factory (pabrik kendaraan). [[1](https://war-selection.fandom.com/wiki/Category:Buildings), [2](https://war-selection.fandom.com/wiki/Category:Europe)]
+
+#### Bangunan Lain yang Juga Punya Jalur Upgrade di Era Lanjutan
+Selain 4 bangunan di atas, ada beberapa bangunan baru dari Bronze Age ke atas yang juga ikut berevolusi saat naik zaman:
+- **House (Rumah)**: Mulai dari Bronze Age -> Middle Ages -> Industrial House (menambah kapasitas populasi lebih besar di tiap zaman).
+- **Palisade (Pagar Kayu)**: Bisa di-upgrade menjadi Gate (gerbang) di Bronze Age, lalu ditingkatkan menjadi Stone Wall (tembok batu) saat masuk Middle Ages.
+- **Guardian Tower (Menara Penjaga)**: Di era Middle Ages bisa di-upgrade menjadi Cannon Tower (menara meriam), dan di era Industrial Revolution bisa diubah menjadi Aerostat (balon pengintai udara).
+- **Pier (Dermaga)**: Berevolusi menjadi Harbor di Middle Ages, lalu menjadi Dock di era Industrial Revolution. [[1](https://store.steampowered.com/news/app/1022450/view/1604899184803728984), [2](https://war-selection.fandom.com/wiki/Category:Buildings)]
+
+## 7. Jalur Negara dan Unit (Stone Age -> IR2, Contoh Abstract Country)
+
+Untuk bermain dari Zaman Batu (Stone Age) sampai Revolusi Industri 2 (IR2), Abstract Country baru mulai dipilih saat kamu naik ke era Revolusi Industri (IR1).
+Sebelum masuk ke IR1, tidak ada negara "Abstract"—kamu tetap harus melewati Zaman Logam (Europe atau Asia) dan Abad Pertengahan (Western/Eastern Europe atau Western/Eastern Asia) terlebih dahulu.
+
+Berikut adalah urutan lengkap semua unit yang kamu gunakan dari Zaman Batu hingga IR2 jika akhirnya memilih Abstract Country:
+
+### 1) Zaman Batu (Stone Age — Sama untuk Semua Pemain)
+- **Altar**: Worker (pekerja), Scout (pengintai).
+- **Fight Pit**: Warrior (petarung jarak dekat), Slinger (pelempar batu), Maceman (pemukul gada).
+
+### 2) Zaman Logam (Bronze Age & Iron Age — Pilih Eropa atau Asia)
+Unitmu pada fase ini bergantung pada jalur benua yang kamu ambil: [[1](https://war-selection.fandom.com/wiki/Category:Asia), [2](https://war-selection.fandom.com/wiki/Category:Europe)]
+- **Jika memilih jalur Eropa**: Worker, Spearman, Archer, Horseman, Heavy Spearman, Swordsman, Legionary, Axeman, Ram (pelantak bangunan), dan kapal (Fishing Boat / Galley).
+- **Jika memilih jalur Asia**: Worker, Spearman, Hand Ram, Heavy Spearman, Archer, Heavy Archer, Horse Archer, Horseman, kapal nelayan (Fisher), dan kapal pemanah (Sampan). [[1](https://war-selection.fandom.com/wiki/Category:Asia), [2](https://war-selection.fandom.com/wiki/Category:Europe)]
+
+### 3) Abad Pertengahan (Early & Late Middle Ages — Pilih Sub-Wilayah)
+Setelah Iron Age, unitmu mengikuti sub-wilayah yang kamu pilih (misalnya Western Europe, Eastern Europe, Western Asia, atau Eastern Asia) dengan variasi pasukan seperti Crossbowman, Longbowman, Pikeman, Cuirassier, Catapult, Trebuchet, Galleon, Samurai, Cho-Ko-Nu, hingga Elephant sebelum naik ke era modern. [[1](https://war-selection.fandom.com/wiki/Category:Units), [2](https://war-selection.fandom.com/wiki/Eastern_Asia)]
+
+### 4) Revolusi Industri 1 & 2 (Abstract Country — IR1 & IR2)
+Begitu masuk ke Abstract Country, seluruh unit abad pertengahan tidak lagi diproduksi dan digantikan oleh unit standar modern berikut: [[1](https://war-selection.fandom.com/wiki/Abstract_Country)]
+- **Town Hall (Pusat Kota)**:
+  - Worker (pekerja era industri).
+- **Barracks (Infanteri & Motor)**:
+  - IR1: Soldier (senapan standar), Ranger (anti-pesawat), Machine Gunner (senapan mesin), Trench Mortar (mortir parit).
+  - IR2: Submachine Gunner (senapan mesin ringan), Grenade Launcher (pelontar granat anti-tank), Motorcycle (motor tempur cepat).
+- **Factory (Kendaraan, Artileri, & Tank)**:
+  - IR1: Tractor (mempercepat panen ladang), Armored Car (mobil lapis baja), Howitzer (meriam artileri), Light Tank (tank ringan).
+  - IR2: Anti-Aircraft Car (mobil anti-udara), APC (pengangkut pasukan), Squadron Cannon (meriam beroda), Heavy Tank (tank berat). [[1](https://war-selection.fandom.com/wiki/Abstract_Country)]
+- **Stable (Kavaleri)**:
+  - IR1 & IR2: Cavalryman (pasukan berkuda modern).
+- **Dock (Angkatan Laut)**:
+  - IR1: Trawler (kapal ikan), Machine-gun Trawler (kapal patroli), Steam Boat (kapal angkut), Torpedo Boat (kapal torpedo), Battleship (kapal perang besar).
+  - IR2: Submarine (kapal selam). [[1](https://war-selection.fandom.com/wiki/Abstract_Country)]
+- **Airfield & Aerostat (Angkatan Udara)**:
+  - IR1: Military Balloon (balon pengintai), Light Fighter (pesawat pemburu), Light Bomber (pesawat pengebom ringan).
+  - IR2: Military Aerostat (balon pertahanan besar), Bomber (pesawat pengebom berat).
+
+## 8. Paket Negara (Unlock)
+
+### 8.1 China
+
+Membeli atau membuka kunci negara [China](https://www.google.com/search?kgmid=%2Fm%2F0d05w3) (seharga 10.000 Tech Points atau lewat toko dalam game) memberikan akses ke opsi evolusi negara China pada era Revolusi Industri (IR1 & IR2) saat kamu bermain lewat jalur Eastern Asia. [[1](https://war-selection.fandom.com/wiki/China)]
+
+Paket negara China mencakup daftar lengkap bangunan, unit, serta mekanik eksklusif berikut:
+
+#### 1) Bangunan Khusus (Unique Buildings)
+- **Foreign Supply Center (Pengganti Factory)**: Bangunan pusat perdagangan luar negeri tempat kamu membeli lisensi untuk memproduksi versi murah (dan sedikit lebih lemah) dari tank serta artileri negara lain (Prancis, Jerman, Rusia, dan Inggris). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2498275671), [2](https://war-selection.fandom.com/wiki/China)]
+- **Rice Farm (Sawah Padi)**: Bangunan pertanian khusus yang diletakkan di air dangkal / tepi pantai. Sekali tanam memunculkan ladang padi senilai 5.000 makanan (dengan modal 250 makanan) dan sekaligus berfungsi sebagai titik setor ikan untuk kapal nelayan. [[1](https://www.youtube.com/watch?v=8MfIvcf-aYI), [2](https://war-selection.fandom.com/wiki/China)]
+- **House (Rumah Khusus China)**: Selain menambah batas populasi, rumah ini berfungsi seperti barak mini untuk melatih pasukan milisi. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2498275671), [2](https://war-selection.fandom.com/wiki/China)]
+
+#### 2) Unit / Pasukan Khusus (Unique Units)
+- **Militiaman (dari House)**: Pasukan infanteri jarak dekat (machete) yang sangat murah (hanya 5 makanan) dan cepat dilatih untuk melakukan serangan gelombang massal (human wave). [[1](https://www.youtube.com/watch?v=sTXLUO0DJUk), [2](https://war-selection.fandom.com/wiki/China)]
+- **Chinese Soldier (dari Barracks)**: Infanteri senapan standar yang dibekali kemampuan khusus bom bunuh diri—bisa meledakkan diri sendiri untuk menghasilkan 450 damage guna menghancurkan tank berat atau bangunan musuh dalam sekejap. [[1](https://www.youtube.com/watch?v=sTXLUO0DJUk), [2](https://war-selection.fandom.com/wiki/Chinese_Soldiers)]
+- **Mounted Guardsman (dari Stable)**: Pasukan kavaleri berkuda bersenjata senapan yang berlari kencang dan bisa menembak sambil terus bergerak, sangat efektif untuk mengacaukan pekerja dan menghancurkan artileri musuh. [[1](https://www.youtube.com/watch?v=8MfIvcf-aYI), [2](https://war-selection.fandom.com/wiki/China)]
+- **Chinese Fishing Boat (dari Dock)**: Kapal nelayan pencari ikan yang juga punya kemampuan menabrakkan dan meledakkan diri ke kapal perang musuh. [[1](https://war-selection.fandom.com/wiki/China)]
+- **Kendaraan Impor (dari Foreign Supply Center)**:
+  - IR1: Tiruan tank ringan FT-17 & Howitzer (dari Prancis), serta Armored Car & Light Tank (dari Jerman).
+  - IR2: Tiruan tank T-34 & Squadron Cannon (dari Rusia/USSR), serta tank berat Rhombus (Type R) & Marlboro (Type M) (dari Inggris). [[1](https://www.youtube.com/watch?v=8MfIvcf-aYI), [2](https://steamcommunity.com/sharedfiles/filedetails/?id=2498275671), [3](https://www.youtube.com/watch?v=sTXLUO0DJUk)]
+- **Chinese Worker (dari City Hall)**: Pekerja yang diproduksi sangat cepat (9 detik), punya serangan jarak dekat untuk membela diri, dan memanen padi di Rice Farm jauh lebih cepat dibanding gandum biasa. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2498275671), [2](https://www.youtube.com/watch?v=8MfIvcf-aYI)]
+
+#### 3) Mekanik & Kelebihan Eksklusif Lainnya
+- **Batas Populasi Tertinggi (330 Populasi)**: Pada era IR2, China memiliki riset khusus (Tradition of Large Families) yang menaikkan batas maksimal populasi menjadi 330 (lebih tinggi dibanding negara lain yang umumnya mentok di 250–300). [[1](https://www.youtube.com/watch?v=sTXLUO0DJUk), [2](https://steamcommunity.com/sharedfiles/filedetails/?id=2498275671)]
+- **Sistem Cadangan (Reserve)**: Seluruh kendaraan impor dari Foreign Supply Center tetap mendukung sistem stok cadangan Asia sehingga bisa dikeluarkan secara instan. [[1](https://war-selection.fandom.com/wiki/China)]
+- **Kompensasi / Kekurangan Bawaan**: Sebagai penyeimbang pasukan murahnya, China tidak bisa membangun tambang besi (Mine), universitas (University), traktor, kapal pengangkut (IR1), maupun lapangan terbang (Airfield / pesawat). [[1](https://www.youtube.com/watch?v=8MfIvcf-aYI), [2](https://steamcommunity.com/sharedfiles/filedetails/?id=2498275671)]
+
+Rincian statistik lengkap tiap unit dan bangunan China ini bisa dicek di halaman [China War Selection Wiki](https://war-selection.fandom.com/wiki/China). [[1](https://war-selection.fandom.com/wiki/China)]
+
+### 8.2 Inggris / Great Britain
+
+Membeli atau membuka kunci negara [Inggris / Great Britain](https://www.google.com/search?kgmid=%2Fm%2F034cm) (seharga 10.000 Tech Points atau lewat toko dalam game) memberikan akses ke evolusi negara Inggris pada era Revolusi Industri (IR1 & IR2) saat kamu bermain melalui jalur Eropa Barat (Western Europe). [[1](https://war-selection.fandom.com/wiki/Category:Industrial_Revolution), [2](https://war-selection.fandom.com/wiki/Great_Britain)]
+
+Paket negara Inggris mencakup daftar bangunan, unit, serta mekanik eksklusif berikut:
+
+#### 1) Bangunan Khusus (Unique Buildings)
+- **Sea Fort (Benteng Laut)**: Bangunan pertahanan meriam raksasa yang didirikan langsung di atas perairan oleh kapal nelayan (Trawler) sejak IR1. Sangat efektif untuk menguasai selat, mengepung pantai musuh, atau melindungi garis pantai markasmu.
+- **Anti-Air Seafort**: Varian pertahanan udara terapung di atas laut untuk merontokkan pesawat pengebom musuh yang melintasi perairan.
+- **Radar Station**: Menara senapan mesin Inggris dapat di-upgrade bertahap menjadi balon pengintai (Balloon), Aerostat, lalu menjadi Radar Station di IR2 untuk membuka jarak pandang peta sangat luas. [[1](https://www.youtube.com/watch?v=Nf1vJBNvn58), [2](https://war-selection.fandom.com/wiki/Great_Britain)]
+
+#### 2) Unit / Pasukan Khusus (Unique Units)
+- **Dreadnought (dari Dock — IR1)**: Kapal perang tempur raksasa dengan daya hancur sangat masif sejak awal era industri untuk mendominasi lautan.
+- **Tank Rhombus (dari Factory — IR1)**: Tank awal ikonik berbadan panjang yang mampu melintasi parit dan rintangan dengan lapisan baja tebal.
+- **Tank Destroyer (dari Factory — IR2)**: Kendaraan penghancur tank spesialis yang punya mekanik unik berjalan mundur secara default saat diperintahkan menjauh, sehingga meriam depannya tetap bisa terus menembaki tank musuh sambil menjaga jarak aman.
+- **Marlboro Tank (dari Factory — IR2)**: Tank berat andalan Inggris berpopulasi 12 dengan meriam berdaya hancur tinggi untuk pertempuran darat garis depan.
+- **Holyfox (dari Airfield — IR2)**: Pesawat tempur/pengebom unggulan Inggris yang sangat mematikan untuk menghancurkan barisan kendaraan darat maupun bangunan musuh.
+- **Infanteri Anti-Tank & Senapan Mesin**: Akses ke pasukan penembak senapan anti-tank (Anti-Tank Rifle) dan senapan mesin ringan untuk merontokkan kendaraan lapis baja ringan dan infanteri musuh. [[1](https://www.youtube.com/watch?v=Nf1vJBNvn58), [2](https://war-selection.fandom.com/wiki/Great_Britain)]
+
+#### 3) Mekanik & Kelebihan Eksklusif Lainnya
+- **Riset Perikanan Lanjutan (System Fish Catching)**: Pada era IR2, Inggris punya riset khusus di Dock yang melipatgandakan kecepatan tangkap ikan dari 10 menjadi 20 dan memperbesar kapasitas muatan kapal Trawler dari 250 menjadi 500.
+- **Adaptif di Semua Medan (Laut, Udara, & Darat)**: Tidak seperti China yang tidak punya pesawat atau tambang besi, Inggris memiliki akses lengkap ke seluruh lini produksi (Factory, Dock, Airfield, University, dan Mines).
+- **Kompensasi / Kekurangan Bawaan**: Inggris tidak memiliki bangunan Stable (kavaleri) di era industri serta tidak punya unit mobil lapis baja (Armored Car) maupun tank ringan (Light Tank) standar yang murah, serta pasukan dan kapal perangnya sangat boros sumber daya Besi (Iron). [[1](https://www.youtube.com/watch?v=Nf1vJBNvn58), [2](https://war-selection.fandom.com/wiki/Great_Britain)]
+
+Rincian lengkap biaya komponen tiap unit Inggris bisa kamu lihat di [Great Britain War Selection Wiki](https://war-selection.fandom.com/wiki/Great_Britain).
+
+### 8.3 Turki / Turkey
+
+Membeli atau membuka kunci negara Turki / Turkey (seharga 10.000 Tech Points atau lewat toko dalam game) memberikan akses ke evolusi negara Turki pada era Revolusi Industri (IR1 & IR2) saat kamu bermain melalui jalur Asia Barat (Western Asia).
+
+Paket negara Turki mencakup daftar lengkap bangunan, unit, serta mekanik eksklusif berikut:
+
+#### 1) Bangunan Khusus (Unique Buildings)
+- **Artillery Tower (Menara Meriam)**: Menara pertahanan khusus pengganti menara senapan mesin standar. Menembakkan peluru meriam jarak jauh yang sangat sakit untuk menghancurkan kelompok infanteri, kendaraan lapis baja ringan, maupun kapal musuh yang mendekati garis pantai.
+- **Pillbox / Bunker Pertahanan**: Bangunan pertahanan berlapis baja tebal untuk menahan gempuran garis depan.
+
+#### 2) Unit / Pasukan Khusus (Unique Units)
+- **Sniper (dari Barracks — IR1)**: Pasukan penembak jitu dengan kemampuan aktif On Position (Menggali Posisi). Saat diaktifkan, Sniper tidak bisa bergerak tetapi mendapatkan tambahan armor tebal, jarak tembak sangat jauh, dan daya hancur tinggi untuk menghabisi infanteri serta operator meriam musuh sebelum mereka mendekat.
+- **Zamburak (dari Stable — IR1)**: Pasukan kavaleri unta cepat bersenjata meriam ringan di atas pelana. Sangat lincah untuk menyergap pekerja, menghancurkan artileri jarak jauh musuh, dan kabur sebelum tertangkap.
+- **Light Cannon & Mortar (dari Factory — IR1)**: Meriam ringan beroda yang jauh lebih gesit daripada Howitzer standar, serta mortir lapangan yang sangat efektif menghujani pasukan musuh di balik tembok.
+- **Steam Debarquer (dari Dock — IR1)**: Kapal pendarat uap khusus yang berfungsi seperti barak terapung—bisa berlabuh di pantai musuh dan langsung melatih pasukan darat di wilayah lawan tanpa perlu membangun markas baru.
+- **Tank & Pesawat Standar Lengkap**: Tetap memiliki akses ke lini tank, pesawat tempur, serta pesawat pengebom di era IR1 dan IR2.
+
+#### 3) Mekanik & Kelebihan Eksklusif Lainnya
+- **Sistem Cadangan Asia (Reserve System)**: Karena berada di jalur Asia, bangunan militer Turki menyimpan stok pasukan cadangan yang bisa langsung dikeluarkan dalam sekejap untuk menambal garis depan yang jebol.
+- **Kombinasi Pertahanan Terbaik**: Sinergi antara Artillery Tower, Sniper yang menggali parit, dan Mortar menjadikan Turki salah satu negara paling sulit ditembus dalam pertempuran frontline.
+- **Kompensasi / Kekurangan Bawaan**: Sebagian besar pasukan unik Turki membutuhkan pengelolaan mikro (micromanagement) yang cukup aktif—seperti memindahkan dan memasang mode On Position pada Sniper serta mengarahkan tembakan artileri secara manual agar tidak terkena friendly fire.
+
+Rincian lengkap biaya komponen tiap unit Turki bisa kamu cek di [Turkey War Selection Wiki](https://war-selection.fandom.com/wiki/Turkey).
+
+### 8.4 Rusia / USSR
+
+Membeli atau membuka kunci negara Rusia / USSR (seharga 10.000 Tech Points atau lewat toko dalam game) memberikan akses ke evolusi negara Rusia pada era Revolusi Industri (IR1 & IR2) saat kamu bermain melalui jalur Eropa Timur (Eastern Europe).
+
+Paket negara Rusia mencakup daftar bangunan, unit, serta mekanik eksklusif berikut:
+
+#### 1) Bangunan Khusus (Unique Buildings)
+- **House (Rumah Khusus Rusia)**: Selain menambah kapasitas populasi, rumah penduduk Rusia dapat melatih pasukan gerilya murah tanpa perlu membangun barak tambahan.
+- **Bunker & Menara Pertahanan Timur**: Bangunan pertahanan darat berlapis baja untuk menahan serbuan tank dan infanteri musuh di garis depan.
+
+#### 2) Unit / Pasukan Khusus (Unique Units)
+- **Partisan (dari House — IR1)**: Pasukan gerilya murah (hanya memakai makanan, tanpa besi) yang bisa dilatih langsung dari rumah penduduk dalam jumlah banyak.
+- **Soviet Soldier & Granat Anti-Tank (dari Barracks — IR1 & IR2)**: Infanteri senapan murah (tanpa biaya besi) yang pada era IR2 mendapatkan kemampuan melempar granat penghancur tank dan bangunan.
+- **Death's Scythe (dari Factory — IR1)**: Meriam penebar peluru (shrapnel) yang mampu menyapu bersih puluhan infanteri dan awak artileri musuh hanya dalam satu kali tembakan.
+- **Rocket Launcher / Katyusha (dari Factory — IR2)**: Truk peluncur roket jarak jauh yang menembakkan rentetan roket berdaya ledak tinggi untuk meluluhlantakkan barisan tank maupun markas musuh.
+- **Tank T-34, IS-2, & Flamethrower Tank (dari Factory — IR1 & IR2)**:
+  - T-34: Tank menengah yang lincah, murah, dan tangguh.
+  - IS-2: Tank super berat dengan meriam besar untuk mendobrak pertahanan paling keras.
+  - Flamethrower Tank: Tank penyembur api khusus pembakar infanteri dan bangunan.
+- **Anti-Air Tachanka (dari Stable — IR1)**: Kereta kuda bersenjata senapan mesin anti-udara yang murah (tanpa biaya besi) dan bisa menembaki pesawat sambil berlari kencang.
+- **Pesawat Tempur & Pengebom USSR (dari Airfield)**: Akses lengkap ke angkatan udara IR1 & IR2 untuk mendukung serangan darat.
+
+#### 3) Mekanik & Kelebihan Eksklusif Lainnya
+- **Efisiensi Besi (Low-Metal Infantry & AA)**: Rusia bisa memproduksi infanteri bersenjata api, granat anti-tank, Partisan, dan Tachanka anti-udara hanya dengan Makanan dan Kayu (0 Besi), sehingga seluruh stok besimu bisa dialokasikan penuh untuk membuat puluhan tank T-34 dan peluncur roket.
+- **Dominasi Perang Darat (Frontline Brawler)**: Kombinasi gelombang infanteri murah, Death's Scythe, T-34, dan roket Katyusha membuat Rusia menjadi salah satu negara terkuat dalam pertempuran darat berhadap-hadapan.
+- **Kompensasi / Kekurangan Bawaan**: Angkatan laut Rusia tergolong standar (tidak sekuat Inggris di lautan), dan unit peluncur roket maupun Death's Scythe memiliki friendly fire sehingga rawan mengenai pasukanmu sendiri jika tidak diatur posisinya.
+
+Rincian lengkap statistik unit Rusia/USSR bisa kamu lihat di [Russia / USSR War Selection Wiki](https://war-selection.fandom.com/wiki/Russia).
+
+## 9. Semak Beri (Berry Bush)
+
+Di game [War Selection](https://www.google.com/search?kgmid=%2Fg%2F11fkd4hcp_&q=ada+berapa+berry+di+zaman+batu%3F+war+selection), setiap satu semak beri (Berry Bush) menyimpan 250 makanan (Food), dan setiap pemain mendapat satu gerombolan (cluster) semak beri tepat di sebelah titik awal (spawn) markasnya. [[1](https://war-selection.fandom.com/wiki/Berry_Bush), [2](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection)]
+
+Berikut rincian lengkap mekanik semak beri di Zaman Batu:
+- Kandungan per semak: 250 makanan per buah semak beri, dan akan lenyap dari peta begitu stoknya habis dipetik.
+- Jumlah gerombolan di peta: Semak beri hanya muncul di titik spawn setiap pemain (tidak tersebar acak di hutan atau tengah peta). Jika pengintaimu menemukan semak beri di luar markas sendiri, artinya kamu sudah berada sangat dekat dengan markas awal musuh.
+- Batas pekerja ideal per semak: Maksimal 3 pekerja yang dapat memetik satu semak beri secara efisien tanpa saling menghalangi jalan.
+- Kecepatan panen: Pekerja Zaman Batu memetik beri dengan kecepatan 1,1 makanan/detik (dan meningkat menjadi 1,3 makanan/detik setelah meriset Berry Comb di Warehouse). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=1916898909), [2](https://war-selection.fandom.com/wiki/Berry_Bush), [3](https://war-selection.fandom.com/wiki/A_Beginner%27s_Guide_to_Playing_War_Selection), [4](https://war-selection.fandom.com/wiki/Berry_comb)]
+
+Dalam satu gerombolan awal di sebelah Altar, umumnya terdapat 6 hingga 8 batang semak beri (Berry Bushes) dengan total cadangan sekitar 1.500 – 2.000 makanan (250 makanan per semak). [[1](https://war-selection.fandom.com/wiki/Berry_Bush)]
+
+Jumlah persis batangnya bisa sedikit bervariasi dalam rentang tersebut karena generator peta meletakkannya secara acak di sekitar titik spawn pemain (dan bisa berkurang beberapa batang jika posisi spawn berada sangat dekat dengan tebing atau air). Karena batas maksimal pekerja per semak adalah 3 orang, satu gerombolan awal ini ideal untuk menampung sekitar 8 hingga 11 pekerja di Zaman Batu tanpa saling bertabrakan. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=1916898909)]
+
+## 10. Ukuran Peta
+
+Di game [War Selection](https://www.google.com/search?kgmid=%2Fg%2F11fkd4jq6v&q=berapa+sih+ukuran+peta+terkecil+dan+terbesarnya+di+game+WS%3F+war+selection), ukuran petanya dibedakan menjadi dua bagian:
+
+### 1) Ukuran Kustom di Map Editor
+- Terkecil: Mulai dari ukuran 100 pada sisinya (dan bentuk petanya tidak harus persegi; panjang serta lebarnya bisa diatur berbeda, misalnya 100 × 1000).
+- Terbesar: Maksimal mencapai 1000 × 1000. Ukuran raksasa ini biasa dipakai komunitas untuk membuat peta dunia (World Map) yang sanggup menampung hingga 55 pemain sekaligus. [[1](https://www.youtube.com/watch?v=1y5tHRvWb34), [2](https://www.youtube.com/watch?v=gwkhUiN6iuo)]
+
+### 2) Ukuran Bawaan (Preset Pertandingan Biasa)
+- Rentang Preset: Pilihan ukuran standar yang tersedia mulai dari Tiny hingga Giant.
+- Batas Atas Preset: Ukuran bawaan terbesar (Giant) luasnya masih kurang dari setengah batas maksimal Map Editor (sekitar 485 × 485 atau di bawah angka 500 pada tiap sisinya). [[1](https://www.youtube.com/watch?v=1y5tHRvWb34)]
+
+### 3) Rekomendasi untuk 1v1
+Untuk pertandingan 1v1 (1 lawan 1) di [War Selection](https://www.google.com/search?kgmid=%2Fg%2F11fkd4hcp_&q=untuk+pemain+1x1%2C+kira-kira+ukuran+petanya+berapa%3F+war+selection), game ini memakai peta berukuran Tiny atau Small—yang jika diukur dengan skala angka Map Editor (100 sampai 1.000), luasnya berada di kisaran 150 × 150 hingga 250 × 250.
+
+Ciri khas peta 1v1 di War Selection:
+- Selalu simetris: Bentuk daratan, posisi hutan, hewan buruan, dan tambang besi kedua pemain selalu dibuat cerminan (simetris) agar adil.
+- Jarak markas cukup dekat: Pengintai (Scout) biasanya hanya butuh waktu sekitar 30 sampai 60 detik berjalan kaki dari markasmu untuk menemukan markas musuh.
+- Sumber daya pas untuk dua orang: Hanya tersedia 1–2 titik tambang besi per pemain di dekat markas, dan 1 titik tambang tambahan di area tengah peta sebagai bahan rebutan.
+
+### 4) Arti "Simetris"
+Simetris berarti bentuk daratan dan pembagian sumber daya kedua sisi peta dibuat seimbang seperti bayangan cermin (mirror) supaya tidak ada pemain yang diuntungkan atau dirugikan oleh keberuntungan generator peta.
+
+Contoh nyatanya di lapangan:
+- Jarak & jumlah sumber daya sama: Jika di sebelah kiri markasmu ada 1 tambang besi dan 3 ekor sapi pada jarak 20 langkah, maka di sisi markas musuh juga pasti ada 1 tambang besi dan 3 ekor sapi pada jarak yang persis sama.
+- Bentuk medan adil: Jika markasmu dilindungi oleh tebing sempit atau sungai, sisi musuh juga mendapat perlindungan medan yang serupa.
+
+## 11. Besi (Iron / Metal)
+
+Besi (Metal / Iron) mulai bisa ditambang saat kamu memasuki Zaman Perunggu (Bronze Age). Di Zaman Batu (Stone Age), pekerja tidak bisa menambang deposit logam yang ada di peta. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=1916898909), [2](https://war-selection.fandom.com/wiki/Beginner_lvl-up_Guide_(Bronze_Age_-_EU\))]
+
+Berikut urutan perkembangan cara mendapatkan besi dari awal sampai akhir game:
+
+1. **Zaman Perunggu (Bronze Age) — Mulai Menambang Manual**
+- Langsung terbuka: Begitu riset Bronze Age (Europe atau Asia) selesai, semua pekerja (Worker) langsung bisa disuruh menambang bongkahan deposit logam (Metal/Iron Deposit) di peta lalu menyetorkannya ke Warehouse atau Elder's House.
+- Wajib untuk naik ke Iron Age: Kamu membutuhkan 400 hingga 500 besi (tergantung jalur Asia atau Eropa) untuk meriset kenaikan ke Zaman Besi (Iron Age), sehingga pemain biasanya langsung mengirim 10–15 pekerja menambang besi begitu masuk Bronze Age. [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=1916898909), [2](https://war-selection.fandom.com/wiki/Beginner_lvl-up_Guide_(Bronze_Age_-_EU\)), [3](https://war-selection.fandom.com/wiki/Iron_Age_of_Europe)]
+
+2. **Zaman Besi & Abad Pertengahan (Iron Age – Middle Ages) — Riset Percepatan**
+- Upgrade di Warehouse: Kamu bisa meriset teknologi pertambangan di gudang untuk mempercepat proses penambangan dan memperbesar kapasitas angkut besi pekerja. [[1](https://store.steampowered.com/news/app/1022450/view/1700607019306310194), [2](https://steamcommunity.com/sharedfiles/filedetails/?id=1916898909)]
+
+3. **Revolusi Industri (IR1 & IR2) — Tambang Otomatis (Mine)**
+- Bangunan Mine: Setelah deposit besi di peta habis dikeruk oleh pekerja, kamu bisa mendirikan bangunan Mine tepat di atas bekas deposit yang kosong tersebut.
+- Produksi tanpa pekerja: Bangunan Mine akan menghasilkan 20 besi setiap 5 detik secara otomatis tanpa membutuhkan pekerja lagi (kecuali negara China yang tidak bisa membangun Mine). [[1](https://store.steampowered.com/news/app/1022450/view/1700607019306310194), [2](https://war-selection.fandom.com/wiki/Mine)]
+
+## 12. Biaya Upgrade Bangunan (Contoh)
+
+Di game [War Selection](https://www.google.com/search?kgmid=%2Fg%2F11fkd4hcp_&q=berapa+biaya+untuk+upgrade+setiap+bangunan%3F+war+selection), tidak ada satu angka harga tetap untuk semua bangunan karena biaya upgrade setiap bangunan berbeda-beda tergantung era dan cabang wilayah yang kamu pilih (Eropa atau Asia). [[1](https://war-selection.fandom.com/wiki/Category:Asia), [2](https://war-selection.fandom.com/wiki/Barracks_(Europe\)), [3](https://war-selection.fandom.com/wiki/Barracks_(Asia\))]
+
+Beberapa contoh biaya upgrade bangunan utama di dalam game meliputi:
+
+### 1) Upgrade Bangunan Zaman Batu ke Bronze Age
+- **Temple -> Elder's House**: Membutuhkan 500 Kayu (Building Materials) dengan waktu riset 90 detik. (Biaya mendirikan Temple di awal adalah 500 Kayu).
+- **Fight Pit -> Barracks**: Mendirikan Fight Pit berharga 150 Kayu, lalu saat masuk Bronze Age bisa langsung di-upgrade menjadi Barracks (Europe atau Asia) dengan membayar selisih komponen bangunan baraknya (lebih hemat dibanding membangun barak baru dari nol seharga 200–300 kayu).
+- **Stonecutter -> Forge / Smithy**: Mendirikan Stonecutter berharga 200 Kayu, dan untuk jalur Eropa meng-upgrade bangunan ini menghemat biaya besi dibandingkan membuat bengkel baru. [[1](https://war-selection.fandom.com/wiki/Category:Asia), [2](https://war-selection.fandom.com/wiki/Temple), [3](https://war-selection.fandom.com/wiki/Barracks_(Europe\)), [4](https://war-selection.fandom.com/wiki/Beginner_lvl-up_Guide_(Stone_Age\)), [5](https://war-selection.fandom.com/wiki/Category:Stone_Age)]
+
+### 2) Contoh Biaya Upgrade Bangunan di Era Lanjutan
+- **Elder's House -> Iron Age (Asia)**: Membutuhkan 2.000 Kayu (Building Materials) + 800 Besi (Metal). [[1](https://war-selection.fandom.com/wiki/Category:Asia)]
+- **Barracks (Bronze/Iron Age) -> Abad Pertengahan**:
+  - Asia -> Western Asia: 190 Kayu + 100 Besi (20 detik).
+  - Asia -> Eastern Asia: 90 Kayu + 150 Besi (20 detik).
+  - Europe -> Fort (Western Europe) atau Barracks (Eastern Europe): 300 Kayu + 150 Besi (20 detik). [[1](https://war-selection.fandom.com/wiki/Barracks_(Europe\)), [2](https://war-selection.fandom.com/wiki/Barracks_(Asia\))]
+- **House (Rumah Penduduk)**: Biaya upgrade-nya berjenjang mengikuti era (misalnya dari rumah Abad Pertengahan Eropa Timur ke Abstract Country membutuhkan 400 Kayu per rumah). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2446010552)]
+- **Palisade (Pagar Kayu) -> Stone Wall (Tembok Batu)**: Meng-upgrade pagar kayu menjadi tembok batu membutuhkan sekitar 90% dari harga penuh tembok batu. [[1](https://war-selection.fandom.com/wiki/Eastern_Asian_Strategy_Guide)]
+
+## 13. Perbedaan Barak Asia vs Eropa
+
+Perbedaan paling mendasar antara barak Asia dan barak Eropa di War Selection terletak pada sistem antrean pasukan (stok cadangan vs antrean normal), tempat riset peningkatan, dan pemisahan bangunan untuk pemanah.
+
+### Perbandingan Barak Asia vs Eropa
+
+| Kriteria | Barak Asia (Barracks - Asia) | Barak Eropa (Barracks - Europe) |
+|---|---|---|
+| Sistem Produksi | Sistem Cadangan (Reserve System): Bangunan secara pasif menyiapkan dan menyimpan stok hingga 3 unit per jenis pasukan (bisa di-upgrade jadi 5 unit lewat riset Armory). Saat diklik, puluhan pasukan langsung keluar dalam hitungan detik. | Antrean Klasik: Tidak menyimpan stok cadangan. Pasukan baru mulai dilatih satu per satu setelah kamu mengklik dan membayar biayanya. |
+| Pasukan Pemanah | Dipisah: Pemanah tidak dilatih di barak, melainkan di bangunan terpisah bernama Shooting Range. | Digabung: Di Bronze & Iron Age, pasukan tombak, pedang, maupun pemanah dilatih di dalam satu Barracks yang sama. |
+| Tempat Riset Senjata | Langsung di dalam Barak: Riset penguat pasukan (seperti Metallic Tip & Metal Patches) dilakukan langsung di dalam barak tanpa perlu bangunan pandai besi. | Butuh Forge / Smithy: Sebagian besar peningkatan zirah dan senjata memerlukan bangunan khusus bernama Forge atau Smithy. |
+| Unit Penghancur Bangunan | Sudah bisa membuat Hand Ram (pelantak kayu) langsung dari barak sejak Bronze Age. | Senjata pengepung baru terbuka di Iron Age atau melalui bengkel khusus (Workshop). |
+| Evolusi di Abad Pertengahan | Berubah menjadi Barracks (Western Asia) (melatih Azap & Janissary) atau Barracks (Eastern Asia) (melatih Ashigaru & Samurai). | Berubah menjadi Fort di Western Europe atau Barracks (Eastern Europe). |
+
+### Dampak di Lapangan
+- **Asia unggul untuk serangan kejutan (Burst)**: Karena setiap barak menyimpan stok pasukan secara diam-diam, pemain Asia bisa memunculkan gelombang besar pasukan secara instan untuk menyerang balik musuh yang datang.
+- **Eropa unggul dalam variasi dalam satu gedung**: Pemain Eropa cukup membangun satu jenis barak untuk menghasilkan kombinasi penombak, pendekar pedang (Swordsman / Legionary), dan pemanah sekaligus. [[1](https://war-selection.fandom.com/wiki/Eastern_Asian_Strategy_Guide)]
+
+## 14. Biaya Negara (Riset, Bangunan, Unit)
+
+### 14.1 China
+
+Berikut adalah rincian lengkap biaya bangunan dan unit unik negara [China](https://www.google.com/search?kgmid=%2Fm%2F0d05w3) di War Selection (untuk era Revolusi Industri IR1 & IR2):
+
+#### 1) Biaya Riset Masuk ke Negara China
+- Ke IR1 (dari Late Middle Ages): 8.000 Makanan + 6.000 Kayu + 4.000 Besi.
+- Ke IR2: 12.000 Makanan + 8.000 Kayu + 5.000 Besi. [[1](https://war-selection.fandom.com/wiki/China)]
+
+#### 2) Biaya Bangunan Unik China
+- Foreign Supply Center (Pengganti Factory): 3.000 Kayu + 1.500 Besi.
+- Rice Farm (Sawah Padi di Air Dangkal): 800 Makanan + 1.000 Kayu (ditambah 250 makanan tiap kali menanam petak padi senilai 5.000 makanan).
+- House (Rumah Khusus Melatih Milisi): 350 Kayu. [[1](https://war-selection.fandom.com/wiki/China)]
+
+#### 3) Biaya Unit Unik China (Infanteri, Sipil, & Kavaleri)
+- Chinese Worker (dari City Hall): 100 Makanan (1 populasi, waktu latih 9 detik).
+- Militiaman (dari House): 5 Makanan (1 populasi, serangan jarak dekat super murah).
+- Chinese Soldier (dari Barracks): 80 Makanan + 50 Kayu + 10 Besi (1 populasi, punya kemampuan Suicide Bomb 450 damage).
+- Mounted Guardsman (dari Stable): 330 Makanan + 50 Kayu + 20 Besi (2 populasi, kavaleri penembak sambil lari). [[1](https://war-selection.fandom.com/wiki/Chinese_Soldiers), [2](https://war-selection.fandom.com/wiki/China), [3](https://www.youtube.com/watch?v=8MfIvcf-aYI)]
+
+#### 4) Biaya Kendaraan Impor (Foreign Supply Center)
+(Catatan: Semua kendaraan di bawah membutuhkan riset lisensi negara asalnya di dalam Foreign Supply Center terlebih dahulu): [[1](https://war-selection.fandom.com/wiki/China)]
+
+| Nama Unit | Asal Lisensi & Era | Biaya Sumber Daya | Populasi |
+|---|---|---|---:|
+| Type FT (Tank ringan FT-17) | Prancis (IR1) | 300 Makanan + 75 Kayu + 175 Besi | 5 |
+| Howitzer (Meriam artileri) | Prancis (IR1) | 400 Makanan + 100 Kayu + 100 Besi | 4 |
+| Armored Car (Mobil lapis baja) | Jerman (IR1) | 200 Makanan + 250 Kayu + 100 Besi | 4 |
+| Light Tank (Tank ringan) | Jerman (IR1) | 300 Makanan + 150 Kayu + 160 Besi | 5 |
+| Type T (Tiruan tank T-34) | Rusia/USSR (IR2) | 500 Makanan + 250 Kayu + 200 Besi | 6 |
+| Squadron Cannon (Meriam beroda) | Rusia/USSR (IR2) | 500 Makanan + 200 Kayu + 100 Besi | 6 |
+| Type R (Tank berat Rhombus) | Inggris (IR2) | 300 Makanan + 200 Kayu + 200 Besi | 6 |
+| Type M (Tank super berat Marlboro) | Inggris (IR2) | 500 Makanan + 500 Kayu + 320 Besi | 9 |
+
+### 14.2 Rusia / USSR
+
+Berikut rincian biaya riset era, bangunan, dan unit utama negara Rusia di [Russia War Selection Wiki](https://war-selection.fandom.com/wiki/Russia): [[1](https://war-selection.fandom.com/wiki/Russia)]
+
+#### 1) Biaya Riset Masuk ke Negara Rusia
+- Ke IR1 (dari Late Middle Ages): 8.000 Makanan + 6.000 Kayu + 4.000 Besi.
+- Ke IR2 (USSR): 12.000 Makanan + 8.000 Kayu + 5.000 Besi. [[1](https://war-selection.fandom.com/wiki/Russia)]
+
+#### 2) Biaya Bangunan Rusia
+- House (Rumah Khusus Melatih Partisan): 500 Kayu (menambah +8 populasi per rumah; upgrade dari rumah abad pertengahan seharga 300 kayu).
+- Depot (Gudang): 600 Kayu.
+- Farm (Ladang): 500 Makanan + 1.000 Kayu.
+- Barracks: 1.000 Kayu + 300 Besi.
+- Factory: 1.500 Kayu + 700 Besi.
+- Stable: 300 Kayu + 800 Besi.
+- Arsenal: 1.500 Kayu + 800 Besi (syarat punya Barracks).
+- University: 1.000 Kayu + 1.000 Besi.
+- Mines (Tambang Besi Otomatis): 1.000 Kayu + 2.600 Besi.
+- Dock: 1.000 Kayu.
+- Airfield: 300 Kayu + 800 Besi (syarat punya Arsenal & University).
+- Pertahanan: Antitank Hedgehog (80 Kayu + 30 Besi), Machine Gun Tower (300 Kayu + 800 Besi), dan Anti-Aircraft Gun (1.000 Kayu + 400 Besi). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2446010552), [2](https://war-selection.fandom.com/wiki/Russia)]
+
+#### 3) Unit Unik & Andalan Rusia (IR1 & IR2)
+(Catatan: Halaman Wiki resmi Rusia mencantumkan deskripsi unit darat uniknya tanpa tabel angka biaya rinci untuk beberapa unit darat, sedangkan unit laut/sipil tercantum lengkap): [[1](https://war-selection.fandom.com/wiki/Russia)]
+
+- Partisan (dari House — IR1): Pasukan gerilya murah tanpa biaya besi yang bisa dilatih langsung dari rumah penduduk untuk menyerbu dalam jumlah massal.
+- Russian / Soviet Soldier (dari Barracks — IR1 & IR2): Infanteri senapan murah (0 besi) dengan sistem rekrutmen cepat. Di IR2 mendapat upgrade Granat yang sangat mematikan untuk menghancurkan tank dan bangunan.
+- Red Devil (dari Stable — IR1): Kavaleri berkuda murah dan lincah yang efektif untuk membunuh pekerja musuh serta merusak bangunan ringan.
+- Anti-Air Tachanka (dari Stable — IR1): Kereta kuda bersenjata senapan mesin anti-pesawat yang murah dan bisa menembak sambil terus berlari.
+- Death's Scythe (dari Factory — IR1): Meriam artileri penebar peluru (shrapnel) jarak jauh yang mampu menyapu 10–20 infanteri musuh dalam satu kali tembakan (namun lemah melawan tank dan bangunan).
+- Tank T-34 (dari Factory — IR2): Tank menengah yang cepat, ekonomis, punya armor kuat, dan bisa menembak sambil melaju untuk mengitari unit lambat.
+- Tank IS-2 (dari Factory — IR2): Tank super berat dengan HP, armor, dan daya hancur sangat tinggi untuk menerobos garis depan.
+- Flamethrower Tank (dari Factory — IR2): Tank ringan penyembur api jarak dekat yang sangat efektif membakar kerumunan infanteri (seperti spam Militiaman China).
+- Multiple Rocket Launcher / Katyusha (dari Factory — IR2): Truk peluncur roket berdaya ledak area luas untuk menghancurkan kelompok unit dan markas dari jauh.
+- Unit Sipil & Laut: Worker (250 Makanan), Engineer (200 Makanan + 200 Kayu), Trawler (200 Makanan + 300 Kayu), Steam Boat (1.000 Makanan + 1.500 Kayu + 400 Besi), Torpedo Boat (300 Makanan + 600 Kayu + 400 Besi), Battleship (500 Makanan + 1.800 Kayu + 800 Besi), dan Submarine (400 Makanan + 800 Kayu + 500 Besi). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2446010552), [2](https://war-selection.fandom.com/wiki/Russia), [3](https://war-selection.fandom.com/wiki/T34)]
+
+### 14.3 Turki / Turkey
+
+Rincian lengkap biaya riset era, bangunan, dan unit utama negara Turki berdasarkan [Turkey War Selection Wiki](https://war-selection.fandom.com/wiki/Turkey) meliputi: [[1](https://war-selection.fandom.com/wiki/Turkey)]
+
+#### 1) Biaya Riset Masuk ke Negara Turki
+- Ke IR1 (dari Late Middle Ages): 8.000 Makanan + 6.000 Kayu + 4.000 Besi.
+- Ke IR2: 12.000 Makanan + 8.000 Kayu + 5.000 Besi. [[1](https://war-selection.fandom.com/wiki/Turkey)]
+
+#### 2) Biaya Bangunan Turki
+- Artillery Tower (Menara Meriam Unik): 400 Makanan + 1.200 Kayu + 1.000 Besi (syarat punya Arsenal).
+- Machine Gun Tower: 300 Kayu + 800 Besi (syarat punya Arsenal).
+- Anti-Aircraft Gun: 1.000 Kayu + 400 Besi (bisa di-upgrade jadi Anti-Aircraft Heavy Gun di IR2).
+- Antitank Hedgehog (Rintangan Anti-Tank): 80 Kayu + 30 Besi.
+- House: 400 Kayu (menambah +8 populasi per rumah).
+- Depot (Gudang): 600 Kayu.
+- Farm (Ladang): 500 Makanan + 1.000 Kayu.
+- Barracks: 1.000 Kayu + 300 Besi.
+- Factory: 1.500 Kayu + 700 Besi.
+- Stable: 300 Kayu + 800 Besi.
+- Arsenal: 1.500 Kayu + 800 Besi (syarat punya Barracks).
+- University: 1.000 Kayu + 1.000 Besi.
+- Mines (Tambang Besi): 1.000 Kayu + 2.600 Besi (bisa di-upgrade menjadi Improved Mine di IR2 untuk suplai besi ekstra).
+- Dock: 1.000 Kayu.
+- Airfield: 300 Kayu + 800 Besi (syarat punya Arsenal & University). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2446010552), [2](https://war-selection.fandom.com/wiki/Turkey)]
+
+#### 3) Biaya Unit Unik & Utama Turki (IR1 & IR2)
+- **Barracks (Infanteri)**:
+  - Sniper (Unik — IR1): 100 Makanan + 100 Kayu + 80 Besi (1 populasi). Punya kemampuan aktif On Position untuk menggali tanah, menambah jarak tembak dan armor tebal, tetapi tidak bisa bergerak maupun menembak pesawat.
+  - Soldier: 100 Makanan + 60 Kayu + 20 Besi (1 populasi).
+  - Machine Gunner: 250 Makanan + 400 Kayu + 100 Besi (3 populasi).
+  - Trench Mortar: 350 Makanan + 250 Kayu + 50 Besi (2 populasi, butuh riset di Arsenal).
+  - Submachine Gunner (IR2): 180 Makanan + 180 Kayu (1 populasi).
+  - Grenade Launcher (IR2): 150 Makanan + 400 Kayu + 50 Besi (2 populasi, butuh Arsenal). [[1](https://war-selection.fandom.com/wiki/Turkey)]
+- **Stable & Factory (Kavaleri, Artileri, & Tank)**:
+  - Zamburak (Unik — Stable): Kavaleri unta cepat bersenjata meriam ringan.
+  - Light Cannon & Mortar (Unik — Factory): Meriam ringan beroda serta mortir lapangan jarak jauh (Mortar butuh riset Mortar Research seharga 400 Kayu + 800 Besi di Arsenal), didampingi unit tank standar hingga Heavy Tank di IR2. [[1](https://war-selection.fandom.com/wiki/Turkey)]
+- **Dock (Angkatan Laut)**:
+  - Steam Debarquer (Unik — IR1): 1.000 Makanan + 1.500 Kayu + 400 Besi (6 populasi, kapasitas 50 kursi, bisa berlabuh di pantai dan langsung melatih infanteri di laut/pantai musuh).
+  - Unit Laut Standar: Trawler (200 Makanan + 300 Kayu), Machine-gun Trawler (300 Makanan + 500 Kayu), Torpedo Boat (300 Makanan + 600 Kayu + 400 Besi), Battleship (500 Makanan + 1.800 Kayu + 800 Besi), dan Submarine (400 Makanan + 800 Kayu + 500 Besi di IR2). [[1](https://war-selection.fandom.com/wiki/Turkey), [2](https://war-selection.fandom.com/wiki/Steam_debarquer)]
+- **Airfield & Sipil**:
+  - Worker (250 Makanan), Engineer (200 Makanan + 200 Kayu), Light Fighter (300 Makanan + 250 Kayu + 100 Besi), Light Bomber (150 Makanan + 400 Kayu + 150 Besi), dan Bomber IR2 (350 Makanan + 1.000 Kayu + 500 Besi). [[1](https://war-selection.fandom.com/wiki/Turkey)]
+
+### 14.4 Inggris / Great Britain
+
+Berikut rincian lengkap biaya riset era, bangunan, dan unit utama negara Inggris berdasarkan [Great Britain War Selection Wiki](https://war-selection.fandom.com/wiki/Great_Britain):
+
+#### 1) Biaya Riset Masuk ke Negara Inggris
+- Ke IR1 (dari Late Middle Ages): 8.000 Makanan + 6.000 Kayu + 4.000 Besi.
+- Ke IR2: 12.000 Makanan + 8.000 Kayu + 5.000 Besi. [[1](https://war-selection.fandom.com/wiki/Great_Britain)]
+
+#### 2) Biaya Bangunan Inggris
+- Sea Fort (Benteng Laut Unik): 1.200 Kayu + 400 Besi (syarat punya Arsenal, dibangun di atas air oleh kapal Trawler).
+- Machine Gun Tower -> Radar Station: 300 Kayu + 800 Besi (syarat Arsenal; dapat di-upgrade bertahap menjadi Balloon, Aerostat, lalu menjadi Radar Station di IR2 untuk penglihatan peta luas).
+- Anti-Aircraft Machinegun: 1.000 Kayu + 400 Besi (bisa di-upgrade ke versi Heavy di IR2).
+- Antitank Hedgehog: 80 Kayu + 30 Besi.
+- House: 600 Kayu (menambah +10 populasi per rumah; lebih mahal dibanding negara lain namun kapasitasnya lebih besar).
+- Depot (Gudang): 600 Kayu.
+- Farm (Ladang): 500 Makanan + 1.000 Kayu.
+- Barracks: 1.000 Kayu + 300 Besi.
+- Factory: 1.500 Kayu + 700 Besi.
+- Arsenal: 1.500 Kayu + 800 Besi (syarat punya Barracks).
+- University: 1.000 Kayu + 1.000 Besi.
+- Mines (Tambang Besi): 1.000 Kayu + 2.600 Besi.
+- Dock: 1.000 Kayu.
+- Airfield: 300 Kayu + 800 Besi (syarat punya Arsenal & University). [[1](https://steamcommunity.com/sharedfiles/filedetails/?id=2446010552), [2](https://war-selection.fandom.com/wiki/Great_Britain)]
+
+#### 3) Biaya Unit Unik & Utama Inggris (IR1 & IR2)
+- **Barracks (Infanteri)**:
+  - Light Machine Gun (Unik — IR1): 180 Makanan + 180 Kayu + 50 Besi (1 populasi).
+  - Anti-Tank Rifle (Unik — IR2): 200 Makanan + 400 Kayu + 100 Besi (2 populasi).
+  - Unit Standar: Soldier (100 Makanan + 60 Kayu + 20 Besi), Trench Mortar (350 Makanan + 250 Kayu + 50 Besi), dan Submachine Gunner (180 Makanan + 180 Kayu di IR2). [[1](https://war-selection.fandom.com/wiki/Great_Britain)]
+- **Factory (Tank & Kendaraan — Tanpa Stable)**:
+  - Tank Rhombus (Unik — IR1): 300 Makanan + 400 Kayu + 800 Besi (8 populasi, butuh riset Light Tank Blueprints seharga 1.200 Kayu + 1.200 Besi di Arsenal).
+  - Tank Destroyer (Unik — IR2): 500 Makanan + 800 Kayu + 1.200 Besi (8 populasi, bergerak mundur secara default saat menjauh, butuh Heavy Tank Blueprints 2.500 Kayu + 2.500 Besi).
+  - Marlboro Tank (Unik — IR2): 400 Makanan + 1.000 Kayu + 1.300 Besi (12 populasi, butuh Heavy Tank Blueprints).
+  - Unit Standar: Tractor (400 Makanan + 800 Kayu + 400 Besi), Howitzer (400 Makanan + 200 Kayu + 400 Besi), dan APC (300 Makanan + 800 Kayu + 600 Besi di IR2). [[1](https://war-selection.fandom.com/wiki/Great_Britain)]
+- **Dock (Angkatan Laut)**:
+  - Dreadnought (Unik — IR1): 700 Makanan + 2.000 Kayu + 1.000 Besi (14 populasi, kapal tempur raksasa pengganti Battleship).
+  - Unit Laut Standar: Trawler (200 Makanan + 300 Kayu), Machine-gun Trawler (300 Makanan + 500 Kayu), Steam Boat (1.000 Makanan + 1.500 Kayu + 400 Besi), Torpedo Boat (300 Makanan + 600 Kayu + 400 Besi), dan Submarine (400 Makanan + 800 Kayu + 500 Besi di IR2). [[1](https://war-selection.fandom.com/wiki/Great_Britain)]
+- **Airfield & Sipil**:
+  - Holyfox (Unik — IR2): 1.000 Makanan + 2.600 Kayu + 1.200 Besi (15 populasi, pesawat tempur/pengebom unggulan Inggris, butuh Arsenal).
+  - Unit Standar: Worker (250 Makanan), Engineer (200 Makanan + 200 Kayu), Light Fighter (300 Makanan + 250 Kayu + 100 Besi), Light Bomber (150 Makanan + 400 Kayu + 150 Besi), Military Balloon (600 Makanan + 200 Kayu + 50 Besi), dan Military Aerostat (200 Makanan + 700 Kayu + 100 Besi). [[1](https://war-selection.fandom.com/wiki/Great_Britain)]
+
+## 15. Kapasitas Angkut Pekerja (Worker Carry Capacity)
+
+Setiap pekerja (Worker) memiliki batas kapasitas angkut maksimal sebelum harus berjalan menyetorkannya ke gudang (Warehouse) atau bangunan pusat (Altar / Town Hall).
+
+Besarnya kapasitas angkut ini meningkat seiring kenaikan zaman dan riset gudang, dengan rincian sebagai berikut:
+
+### 1) Kapasitas Angkut Berdasarkan Era
+- **Zaman Batu & Zaman Logam (Stone, Bronze, & Iron Age)**: Kapasitas dasar pekerja adalah 10 unit sumber daya (baik itu kayu, beri, daging, ikan, maupun besi). Begitu tasnya penuh berisi 10, pekerja otomatis berhenti memanen dan berjalan menuju tempat setor terdekat. [[1](https://war-selection.fandom.com/wiki/Worker_(Asia\))]
+- **Era Revolusi Industri (Industrial Worker)**: Kapasitas pekerja meningkat menjadi:
+  - 20 unit (bisa di-upgrade menjadi 30 unit) untuk Kayu dan Daging.
+  - 10 unit (bisa di-upgrade menjadi 20 unit) untuk Gandum (Wheat), Batu, dan Besi. [[1](https://war-selection.fandom.com/wiki/Worker_(Industrial\))]
+
+### 2) Bonus Kapasitas & Efisiensi Gudang (Storage Efficiency)
+Selain kapasitas tas pekerja itu sendiri, game ini memiliki mekanik Storage Efficiency pada bangunan tempat setor (Warehouse dan Town Center): [[1](https://war-selection.fandom.com/wiki/Storage_Efficiency)]
+- Gudang Zaman Batu (100%): Pekerja menyetor 10 kayu -> stokmu bertambah 10 kayu.
+- Gudang Zaman Besi (130%): Pekerja menyetor 10 kayu -> stokmu otomatis bertambah 13 kayu (ada bonus tambahan sumber daya saat disetorkan).
+- Pekerja Industri (150%): Efisiensi pengumpulan dan setorannya meningkat lebih tinggi lagi di era modern.

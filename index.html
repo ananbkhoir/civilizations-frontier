@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civilizations Frontier</title>
+<link rel="stylesheet" href="style.css">
+<main>
+<section id="home">
+<div class="vista"></div>
+<aside>
+<div class="logo"></div>
+<nav>
+<button class="gold" onclick="setup()"><i>⚔</i>Main <b>›</b></button>
+<button onclick="tree()"><i>♜</i>Pohon Peradaban</button>
+<button onclick="guide()"><i>✦</i>Panduan</button>
+<button onclick="profile()"><i>♟</i>Profil</button>
+<button onclick="settings()"><i>⚙</i>Pengaturan</button>
+</nav>
+<button id="news" onclick="tree()"></button>
+</aside>
+<button id="user" onclick="profile()"></button>
+<div id="panel" hidden></div>
+</section>
+<section id="battle" hidden>
+<canvas id="world" width="1672" height="941"></canvas>
+<canvas id="labels" width="1672" height="941"></canvas>
+<header>
+<div class="nation"><span class="crest"></span><div><strong id="nation"></strong><small id="age"></small></div></div>
+<div class="stat"><i class="food"></i><div>Pangan<strong id="food"></strong></div><small id="foodRate"></small></div>
+<div class="stat"><i class="wood"></i><div>Kayu<strong id="wood"></strong></div><small id="woodRate"></small></div>
+<div class="stat"><i>♟</i><div>Populasi<strong id="pop"></strong></div><small id="reserved"></small></div>
+<time></time><button id="pause">Ⅱ　Jeda</button>
+</header>
+<div id="objective" class="pane">
+<strong>Permukiman pertama</strong>
+<div id="taskHut"></div><div id="taskScout"></div><div id="taskResearch"></div>
+</div>
+<div id="shortcuts" class="pane">
+<button data-focus="altar"><i></i>Altar <kbd>F</kbd></button>
+<button data-focus="worker"><i></i>Worker <kbd>E</kbd></button>
+<button data-focus="scout"><i></i>Scout <kbd>R</kbd></button>
+</div>
+<div id="map" class="pane">
+<canvas id="mini" width="224" height="224" title="Klik atau seret untuk menggeser kamera • Klik kanan untuk mengirim unit"></canvas>
+<div id="tools">
+<button id="plus" title="Perbesar">+</button>
+<button id="minus" title="Perkecil">−</button>
+<button id="return" title="Kembali ke Altar (Spasi)">⌂</button>
+<button id="help" title="Kontrol permainan">?</button>
+</div>
+</div>
+<footer class="pane">
+<div id="portrait"></div>
+<div id="selection">
+<strong id="entity"></strong><div id="health"><div></div><span></span></div>
+<div id="task"></div><small id="detail"></small>
+</div>
+<div id="orders">
+<div id="next"></div>
+<progress id="progress" max="1" value="0"></progress>
+<div id="queue"></div>
+</div>
+<div id="actions"></div>
+</footer>
+<div id="message" class="pane" role="status" hidden></div>
+<div id="idle" class="pane" hidden></div>
+</section>
+<div id="overlay" hidden><article></article></div>
+</main>
+<script src="game.js"></script>
+<script src="dist/frontier.js"></script>
+</html>
