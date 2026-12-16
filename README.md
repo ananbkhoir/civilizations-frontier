@@ -79,4 +79,4 @@ Node.js 22.13+ dan npm. Dari akar proyek:
 
 Kode: simulasi `src/game.ts`, medan/navigasi `src/land.ts` & `src/terrain.ts`, model low-poly prosedural `src/models.ts`, render/picking `src/world.ts`, input/HUD `src/main.ts`, lobi `game.js`. Peta tetap dengan tiga penyeberangan dangkal. Lisensi Three.js ada di `dist/.vite/license.md`.
 
-Dokumen terkait: [cakupan Tahap 2.5](TAHAP-2.5.md), [aturan desain](ATURAN-GAME.md), [Tahap 3](TAHAP-3.md), [rencana Tahap 4](TAHAP-4.md), [jejak pengerjaan](JEJAK-PENGERJAAN.md).
+Dokumen terkait: [cakupan Tahap 2.5](TAHAP-2.5.md), [aturan desain](ATURAN-GAME.md), [Tahap 3](TAHAP-3.md), [Tahap 4](TAHAP-4.md), [rencana Tahap 5](TAHAP-5.md), [jejak pengerjaan](JEJAK-PENGERJAAN.md).
